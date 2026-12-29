@@ -115,6 +115,12 @@ function away(el){el=Math.min(el,28800);if(el<90)return;const b=AT.map(k=>A().at
 let hid=0;document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();if(document.hidden){hid=Date.now();if(S.on)save()}else if(hid&&mode=='hub'&&$('veil').hidden)away((Date.now()-hid)/1000)});
 addEventListener('resize',size);addEventListener('contextmenu',e=>e.preventDefault());
 async function start(d){let o=null;try{o=d&&d.v==2?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(o&&o.v==2){S=Object.assign(NEW(),o);S.ath=S.ath.map(a=>mkA(a))}$('bSp').textContent=S.sp+'x';for(const a of S.ath)if(a.look.hair>11)a.look.hair=1;if(S.me)ME=S.me;show();$('bPlay').disabled=true;const pg=v=>{$('bPlay').textContent=v<1?'Carregando '+Math.round(v*100)+'%':S.on?'Continuar':'Começar'};pg(0);try{await boot3(pg)}catch(e){console.error(e);$('bPlay').textContent='O 3D não abriu neste navegador';return}$('bPlay').disabled=false;last=performance.now();if(S.on&&!S.me)maker('me');else if(S.on){const el=(Date.now()-S.last)/1000;goHub();away(el)}else show();requestAnimationFrame(loop)}
+/* atualização automática: confere a versão no site e recarrega só fora de prova, janela ou criação */
+let newV='',chk=0;
+async function checkV(){if(VER[0]=='_'||document.hidden||Date.now()-chk<20000)return;chk=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).v;newV=v&&v!=VER?v:''}}catch(e){}applyV()}
+function applyV(){if(!newV||!$('veil').hidden||!(mode=='hub'||mode=='home'&&ready3))return;let n=0;try{const k='bmx-upd-'+newV;n=+sessionStorage.getItem(k)||0;if(n>2)return;sessionStorage.setItem(k,n+1);sessionStorage.setItem('bmx-novo','1')}catch(e){return}if(S.on)save();location.replace(location.pathname+'?v='+newV+(n?'-'+n:''))}
+setInterval(checkV,60000);setInterval(applyV,3000);document.addEventListener('visibilitychange',()=>setTimeout(checkV,300));addEventListener('focus',checkV);setTimeout(checkV,4000);
+try{if(sessionStorage.getItem('bmx-novo')){sessionStorage.removeItem('bmx-novo');$('novo').hidden=false;setTimeout(()=>$('novo').hidden=true,4000)}}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 </script></body></html>

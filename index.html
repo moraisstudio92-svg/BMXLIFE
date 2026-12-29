@@ -14,6 +14,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 #cv{position:fixed;left:0;top:0;width:100%;height:100%;display:block;background:#9fb9bd}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #bCam{position:fixed;right:12px;z-index:1;background:#fff;border:3px solid var(--ink);border-radius:14px;height:44px;padding:0 11px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px}#bCam svg{width:22px;height:22px}#bCam.r{top:64px}#bCam.h{top:calc(36% - 52px)}
+#novo{position:fixed;left:50%;transform:translateX(-50%);top:92px;background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:8px 18px;font-weight:800;white-space:nowrap;pointer-events:none}
 #fade{position:fixed;inset:0;background:#0c0a1c;opacity:0;pointer-events:none}#wait{position:fixed;inset:0;background:#1d1548;color:#fff;display:grid;place-items:center;font:400 22px Bungee,Impact,sans-serif}
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px 34px}
 #home h1{font-size:clamp(44px,14vw,80px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;line-height:.95}
@@ -57,7 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 @media (orientation:landscape){.panel{top:0;left:46%;border-radius:22px 0 0 22px;box-shadow:-5px 0 0 var(--ink)}#top{right:54%}#tabs button{height:54px}#bCam.h{top:auto;bottom:12px;right:auto;left:12px}#gas{bottom:14px;left:auto;right:14px;transform:none;width:230px}#prog{top:118px;right:50%}}
 </style></head><body>
 <canvas id="cv" aria-label="Pista de BMX"></canvas>
-<div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
+<div id="novo" role="status" hidden>Jogo atualizado</div><div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
 <div id="top" hidden></div><div id="live" hidden></div>
 <section id="mk" class="panel" hidden><div class="in"><div class="seg" id="mkT"></div><div id="mkB"></div></div><div class="foot"><button class="big alt" id="mkR">Sortear</button><button class="big" id="mkOk">Pronto</button></div></section>
 <section id="hub" class="panel" hidden><div class="in" id="body"></div><nav id="tabs"></nav></section>
@@ -65,6 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 <div id="wait" hidden>Preparando a pista...</div><button id="bCam" hidden></button><div id="veil" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <script src="lib/three.min.js"></script>
 <script>
+const VER='2cd9accb',AVER='150c60f0';
 const $=i=>document.getElementById(i),cv=$('cv');
 const TAU=Math.PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,pick=(A,r=Math.random)=>A[r()*A.length|0];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
@@ -173,7 +175,7 @@ const ref=(l,r=Math.random)=>{const q=()=>Math.max(1,l*(.85+r()*.3)),a=mkA({at:{
 const AU={"fx":{"pouso":[0.0,0.6],"decola":[0.69,0.45],"giro":[1.23,0.7],"queda":[2.02,1.6],"raspa":[3.71,0.5],"clique":[4.3,0.09],"moeda":[4.48,0.5],"nivel":[5.07,1.1],"compra":[6.26,0.55],"bip":[6.9,0.2],"vai":[7.19,0.6],"corneta":[7.88,1.25],"torcida":[9.22,2.6],"ohh":[11.91,1.5],"campeao":[13.5,3.4],"pneu_terra":[17.09,2.0,1],"pneu_duro":[19.38,2.0,1],"catraca":[21.67,1.0,1],"vento":[22.96,2.0,1],"publico":[25.25,5.0,1],"anilha":[30.44,0.7],"barra":[31.23,0.6],"passo":[31.92,0.22],"mola":[32.23,0.7],"motor":[33.1199,1.0,1],"volante":[34.4099,1.0,1]},"loops":{"prova":46.26506,"final":51.89188,"menu":42.66667,"treino":27.04224}};
 let ac,fxB=null,busM,busF,musN='',musS=null;const MB_={},LP={};
 function audio(){if(ac){if(ac.state!='running')ac.resume();return}try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=new(window.AudioContext||webkitAudioContext)();const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=6;lim.connect(ac.destination);busM=ac.createGain();busF=ac.createGain();busM.connect(lim);busF.connect(lim);vols();loadA('fx').then(b=>fxB=b)}catch(e){ac=null}}
-const loadA=n=>MB_[n]||(MB_[n]=fetch('g/a/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((a,j)=>ac.decodeAudioData(b,a,j))).catch(()=>{delete MB_[n];return null}));
+const loadA=n=>MB_[n]||(MB_[n]=fetch('g/a/'+n+'.mp3?'+AVER).then(r=>r.arrayBuffer()).then(b=>new Promise((a,j)=>ac.decodeAudioData(b,a,j))).catch(()=>{delete MB_[n];return null}));
 function vols(){if(!ac)return;busM.gain.value=S.mus===false?0:.42;busF.gain.value=S.mute?0:.95}
 function play(n,v=1,o={}){if(!ac||!fxB||S.mute||ac.state!='running')return;const[f,d]=AU.fx[n],s=ac.createBufferSource(),g=ac.createGain();s.buffer=fxB;s.playbackRate.value=o.r||.95+Math.random()*.1;g.gain.value=v;s.connect(g);g.connect(busF);s.start(ac.currentTime+(o.at||0),f+.12,d)}
 function loopV(n,v,r=1){if(!ac||!fxB)return;let l=LP[n];if(!l){if(v<.01)return;const[f,d]=AU.fx[n],s=ac.createBufferSource(),g=ac.createGain();s.buffer=fxB;s.loop=true;s.loopStart=f+.13;s.loopEnd=f+.13+d;g.gain.value=0;s.connect(g);g.connect(busF);s.start(0,f+.13);l=LP[n]={s,g}}l.g.gain.setTargetAtTime(v,ac.currentTime,.06);l.s.playbackRate.setTargetAtTime(r,ac.currentTime,.08)}
@@ -187,7 +189,7 @@ function soundFrame(){if(!ac)return;const run=mode=='run',ride=G&&(run||mode=='h
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion;
 let HD=null;const TX={};
 const texL=new THREE.TextureLoader;
-function tex(n,srgb=true,rep){const k=n+(srgb?'':'~');if(TX[k])return TX[k];const t=texL.load('g/t/'+n+'.webp');t.flipY=true;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return TX[k]=t}
+function tex(n,srgb=true,rep){const k=n+(srgb?'':'~');if(TX[k])return TX[k];const t=texL.load('g/t/'+n+'.webp?'+AVER);t.flipY=true;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return TX[k]=t}
 async function gunz(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 function readHuman(b){const n=new DataView(b).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,A={},K={Uint16Array,Int16Array,Uint8Array,Float32Array};for(const[k,t,off,l]of m.arrays)A[k]=new K[t](b.slice(o+off,o+off+l*K[t].BYTES_PER_ELEMENT));HD={m,A,bi:Object.fromEntries(m.bones.map((b,i)=>[b,i]))}}
 /* L.g 0 masc 1 fem; L.body 0..2; L.face 0..4; L.old */
@@ -354,7 +356,7 @@ class Batch{constructor(){this.b=new Map}
  done(G,shadow){for(const g of this.b.values()){const q=new THREE.BufferGeometry;q.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(g.n,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));q.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3));q.setIndex(g.i);const m=new THREE.Mesh(q,g.m);m.receiveShadow=true;m.castShadow=!!shadow;G.add(m)}}}
 const rgb=(h,k=1)=>{const c=C3(h);return[c.r*k,c.g*k,c.b*k]};
 /* luz fotográfica */
-const ENV={};async function envMap(n,ei=1){const kk=n+ei;if(ENV[kk])return ENV[kk];const im=await new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src='g/t/env_'+n+'.webp'}),k=document.createElement('canvas'),w=k.width=256,h=k.height=128,x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,o=new Uint16Array(w*h*4);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const a=(y*w+i)*4,b=((h-1-y)*w+i)*4;for(let c=0;c<3;c++)o[b+c]=THREE.DataUtils.toHalfFloat((d[a+c]/255)**3*16*ei);o[b+3]=THREE.DataUtils.toHalfFloat(1)}const t=new THREE.DataTexture(o,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;const p=new THREE.PMREMGenerator(RD),e=p.fromEquirectangular(t).texture;p.dispose();t.dispose();return ENV[kk]=e}
+const ENV={};async function envMap(n,ei=1){const kk=n+ei;if(ENV[kk])return ENV[kk];const im=await new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src='g/t/env_'+n+'.webp?'+AVER}),k=document.createElement('canvas'),w=k.width=256,h=k.height=128,x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,o=new Uint16Array(w*h*4);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const a=(y*w+i)*4,b=((h-1-y)*w+i)*4;for(let c=0;c<3;c++)o[b+c]=THREE.DataUtils.toHalfFloat((d[a+c]/255)**3*16*ei);o[b+3]=THREE.DataUtils.toHalfFloat(1)}const t=new THREE.DataTexture(o,w,h,THREE.RGBAFormat,THREE.HalfFloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;const p=new THREE.PMREMGenerator(RD),e=p.fromEquirectangular(t).texture;p.dispose();t.dispose();return ENV[kk]=e}
 /* árvores e pessoas viram "fotos" 3D, para caber muita gente no celular */
 let ATL=null,TREE=null;
 function shotRT(w,h,cells,cw,ch,setup){const rt=new THREE.WebGLRenderTarget(w,h,{samples:4,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,type:THREE.HalfFloatType});const s=new THREE.Scene;s.environment=SC.environment;s.add(new THREE.HemisphereLight(0xffffff,0x777766,1.1));const l=new THREE.DirectionalLight(0xfff2dd,3);l.position.set(-3,5,5);s.add(l);const pc=RD.getClearColor(new THREE.Color),pa=RD.getClearAlpha(),tm=RD.toneMapping,sh=RD.shadowMap.enabled;RD.shadowMap.enabled=false;RD.setClearColor(0x445533,0);RD.setRenderTarget(rt);RD.clear();RD.autoClear=false;for(let i=0;i<cells;i++){const cam=setup(s,i,true),x=i%Math.floor(w/cw)*cw,y=Math.floor(i/Math.floor(w/cw))*ch;rt.viewport.set(x,y,cw,ch);rt.scissor.set(x,y,cw,ch);rt.scissorTest=true;RD.setRenderTarget(rt);RD.render(s,cam);setup(s,i,false)}RD.autoClear=true;RD.setRenderTarget(null);RD.setClearColor(pc,pa);RD.shadowMap.enabled=sh;return rt.texture}
@@ -473,7 +475,7 @@ async function boot3(pg){RD=new THREE.WebGLRenderer({canvas:cv,antialias:true,po
  SUN=new THREE.DirectionalLight(0xffffff,3);SUN.castShadow=true;Object.assign(SUN.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:44});SUN.shadow.bias=-.0004;SUN.shadow.normalBias=.025;SC.add(SUN,SUN.target);
  SKY=new THREE.Mesh(new THREE.SphereGeometry(700,48,24,0,TAU,0,Math.PI*.56),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,toneMapped:false,depthWrite:false}));SKY.renderOrder=-10;SC.add(SKY);
  LOW=!!S.low;PR=Math.min(devicePixelRatio||1,LOW?1.25:2);SUN.shadow.mapSize.setScalar(LOW?1024:2048);size();
- const r=await fetch('g/human.bin');if(!r.ok)throw Error('dados');const tot=+r.headers.get('content-length')||3.1e6,rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;pg(Math.min(.55,n/tot*.55))}
+ const r=await fetch('g/human.bin?'+AVER);if(!r.ok)throw Error('dados');const tot=+r.headers.get('content-length')||3.1e6,rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;pg(Math.min(.55,n/tot*.55))}
  readHuman(await gunz(await new Blob(ch).arrayBuffer()));pg(.6);await new Promise(r=>setTimeout(r,20));
  for(const g of['HR','BR'])RIG_[g]=mkRig();HERO=new Human(gymLook(A().look,false),RIG_.HR.i);BIKE=new Bike(A().paint,A().bike,RIG_.BR.i);const co=new THREE.Group;SC.add(co);COACH=new Human((S.me||ME).look,co);COACH.g=co;pg(.68);
  SC.environment=await envMap('quarry',.75);pg(.74);await makeTrees();pg(.84);await makeCrowd();pg(.94);DEMO=course(0,5);window.PINK=0;gymRoom();theme=S.on?Math.min(S.open,4):theme;await ensure(theme);pg(.97);scenery(theme);track(G?G.w:DEMO);await new Promise(whenTex);ready3=true;pg(1);(async()=>{for(let i=0;i<5;i++)await ensure(i)})()}
@@ -636,6 +638,12 @@ function away(el){el=Math.min(el,28800);if(el<90)return;const b=AT.map(k=>A().at
 let hid=0;document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();if(document.hidden){hid=Date.now();if(S.on)save()}else if(hid&&mode=='hub'&&$('veil').hidden)away((Date.now()-hid)/1000)});
 addEventListener('resize',size);addEventListener('contextmenu',e=>e.preventDefault());
 async function start(d){let o=null;try{o=d&&d.v==2?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(o&&o.v==2){S=Object.assign(NEW(),o);S.ath=S.ath.map(a=>mkA(a))}$('bSp').textContent=S.sp+'x';for(const a of S.ath)if(a.look.hair>11)a.look.hair=1;if(S.me)ME=S.me;show();$('bPlay').disabled=true;const pg=v=>{$('bPlay').textContent=v<1?'Carregando '+Math.round(v*100)+'%':S.on?'Continuar':'Começar'};pg(0);try{await boot3(pg)}catch(e){console.error(e);$('bPlay').textContent='O 3D não abriu neste navegador';return}$('bPlay').disabled=false;last=performance.now();if(S.on&&!S.me)maker('me');else if(S.on){const el=(Date.now()-S.last)/1000;goHub();away(el)}else show();requestAnimationFrame(loop)}
+/* atualização automática: confere a versão no site e recarrega só fora de prova, janela ou criação */
+let newV='',chk=0;
+async function checkV(){if(VER[0]=='_'||document.hidden||Date.now()-chk<20000)return;chk=Date.now();try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).v;newV=v&&v!=VER?v:''}}catch(e){}applyV()}
+function applyV(){if(!newV||!$('veil').hidden||!(mode=='hub'||mode=='home'&&ready3))return;let n=0;try{const k='bmx-upd-'+newV;n=+sessionStorage.getItem(k)||0;if(n>2)return;sessionStorage.setItem(k,n+1);sessionStorage.setItem('bmx-novo','1')}catch(e){return}if(S.on)save();location.replace(location.pathname+'?v='+newV+(n?'-'+n:''))}
+setInterval(checkV,60000);setInterval(applyV,3000);document.addEventListener('visibilitychange',()=>setTimeout(checkV,300));addEventListener('focus',checkV);setTimeout(checkV,4000);
+try{if(sessionStorage.getItem('bmx-novo')){sessionStorage.removeItem('bmx-novo');$('novo').hidden=false;setTimeout(()=>$('novo').hidden=true,4000)}}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 </script></body></html>

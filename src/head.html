@@ -14,6 +14,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 #cv{position:fixed;left:0;top:0;width:100%;height:100%;display:block;background:#9fb9bd}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #bCam{position:fixed;right:12px;z-index:1;background:#fff;border:3px solid var(--ink);border-radius:14px;height:44px;padding:0 11px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px}#bCam svg{width:22px;height:22px}#bCam.r{top:64px}#bCam.h{top:calc(36% - 52px)}
+#novo{position:fixed;left:50%;transform:translateX(-50%);top:92px;background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:8px 18px;font-weight:800;white-space:nowrap;pointer-events:none}
 #fade{position:fixed;inset:0;background:#0c0a1c;opacity:0;pointer-events:none}#wait{position:fixed;inset:0;background:#1d1548;color:#fff;display:grid;place-items:center;font:400 22px Bungee,Impact,sans-serif}
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px 34px}
 #home h1{font-size:clamp(44px,14vw,80px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;line-height:.95}
@@ -57,7 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 @media (orientation:landscape){.panel{top:0;left:46%;border-radius:22px 0 0 22px;box-shadow:-5px 0 0 var(--ink)}#top{right:54%}#tabs button{height:54px}#bCam.h{top:auto;bottom:12px;right:auto;left:12px}#gas{bottom:14px;left:auto;right:14px;transform:none;width:230px}#prog{top:118px;right:50%}}
 </style></head><body>
 <canvas id="cv" aria-label="Pista de BMX"></canvas>
-<div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
+<div id="novo" role="status" hidden>Jogo atualizado</div><div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
 <div id="top" hidden></div><div id="live" hidden></div>
 <section id="mk" class="panel" hidden><div class="in"><div class="seg" id="mkT"></div><div id="mkB"></div></div><div class="foot"><button class="big alt" id="mkR">Sortear</button><button class="big" id="mkOk">Pronto</button></div></section>
 <section id="hub" class="panel" hidden><div class="in" id="body"></div><nav id="tabs"></nav></section>
@@ -65,3 +66,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 <div id="wait" hidden>Preparando a pista...</div><button id="bCam" hidden></button><div id="veil" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <script src="lib/three.min.js"></script>
 <script>
+const VER='__VER__',AVER='__AVER__';

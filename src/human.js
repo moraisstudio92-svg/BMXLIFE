@@ -2,7 +2,7 @@
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),QT=()=>new THREE.Quaternion;
 let HD=null;const TX={};
 const texL=new THREE.TextureLoader;
-function tex(n,srgb=true,rep){const k=n+(srgb?'':'~');if(TX[k])return TX[k];const t=texL.load('g/t/'+n+'.webp');t.flipY=true;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return TX[k]=t}
+function tex(n,srgb=true,rep){const k=n+(srgb?'':'~');if(TX[k])return TX[k];const t=texL.load('g/t/'+n+'.webp?'+AVER);t.flipY=true;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return TX[k]=t}
 async function gunz(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 function readHuman(b){const n=new DataView(b).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,A={},K={Uint16Array,Int16Array,Uint8Array,Float32Array};for(const[k,t,off,l]of m.arrays)A[k]=new K[t](b.slice(o+off,o+off+l*K[t].BYTES_PER_ELEMENT));HD={m,A,bi:Object.fromEntries(m.bones.map((b,i)=>[b,i]))}}
 /* L.g 0 masc 1 fem; L.body 0..2; L.face 0..4; L.old */
