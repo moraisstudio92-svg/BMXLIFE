@@ -52,18 +52,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 .o{font-weight:800;font-size:15px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;min-height:21px;margin-top:3px}
 .rb{background:#fff;border:3px solid var(--ink);border-radius:14px;height:46px;min-width:46px;font-weight:800;padding:0 10px}
 #prog{position:absolute;left:14px;right:14px;top:126px;height:7px;border-radius:9px;background:#1d154866}#prog b{position:absolute;width:15px;height:15px;top:-4px;border-radius:50%;background:var(--hot);border:3px solid #fff}
-#gas{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:min(300px,80%);background:var(--sun);border:4px solid var(--ink);border-radius:20px;padding:12px;font:400 22px/1.1 Bungee,Impact,sans-serif}#gas small{display:block;font:600 14px Rubik,sans-serif;margin-top:3px}#gas:disabled{opacity:.5}
+#ctl{position:absolute;left:8px;right:8px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:grid;gap:8px}#cr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px}
+#gas,#bAuto{border:4px solid var(--ink);border-radius:16px;height:54px;padding:0 6px;font:400 19px/1 Bungee,Impact,sans-serif;background:var(--sun)}#bAuto{background:#fff;font:800 16px/1.1 Rubik,sans-serif}#bAuto[aria-pressed=true]{background:var(--sea);color:#fff}#gas small,#bAuto small{display:block;font:600 13px Rubik,sans-serif;margin-top:2px}#gas:disabled{opacity:.55}
+#trk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#trk button{position:relative;height:60px;padding:2px;border:3px solid var(--ink);border-radius:14px;background:#fff;display:grid;align-content:center;justify-items:center;gap:2px;touch-action:none}#trk span{font-weight:800;font-size:13px;line-height:1.05;letter-spacing:-.045em}#trk small{font-size:12px;font-weight:600;line-height:1}
+#trk .no{background:#cfcbe2;opacity:.8}#trk .q{background:var(--sun)}#trk .on{background:var(--hot);color:#fff}#trk .q::after{content:attr(data-n);position:absolute;top:-9px;right:-5px;width:23px;height:23px;border-radius:50%;background:var(--hot);color:#fff;font:800 14px/23px Rubik,sans-serif}#trk.au button:not(.on){opacity:.6}
 #veil{position:fixed;inset:0;background:#1d1548b8;display:grid;place-items:center;padding:16px}
 #box{background:#fff;border-radius:22px;padding:22px 20px;width:min(440px,100%);max-height:100%;overflow:auto}#box h2{font-size:26px;margin-bottom:10px}#box p+p{margin-top:9px}
 .rk{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:7px 10px;border-radius:9px;font-weight:600}.rk.me{background:var(--sun)}
-@media (orientation:landscape){.panel{top:0;left:46%;border-radius:22px 0 0 22px;box-shadow:-5px 0 0 var(--ink)}#top{right:54%}#tabs button{height:54px}#bCam.h{top:auto;bottom:12px;right:auto;left:12px}#gas{bottom:14px;left:auto;right:14px;transform:none;width:230px}#prog{top:118px;right:50%}}
+@media (orientation:landscape){.panel{top:0;left:46%;border-radius:22px 0 0 22px;box-shadow:-5px 0 0 var(--ink)}#top{right:54%}#tabs button{height:54px}#bCam.h{top:auto;bottom:12px;right:auto;left:12px}#trk{grid-template-columns:repeat(10,minmax(0,1fr))}#trk button{height:52px}#cr{width:300px;justify-self:end}#gas,#bAuto{height:46px}#prog{top:118px;right:50%}}
 </style></head><body>
 <canvas id="cv" aria-label="Pista de BMX"></canvas>
 <div id="novo" role="status" hidden>Jogo atualizado</div><div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
 <div id="top" hidden></div><div id="live" hidden></div>
 <section id="mk" class="panel" hidden><div class="in"><div class="seg" id="mkT"></div><div id="mkB"></div></div><div class="foot"><button class="big alt" id="mkR">Sortear</button><button class="big" id="mkOk">Pronto</button></div></section>
 <section id="hub" class="panel" hidden><div class="in" id="body"></div><nav id="tabs"></nav></section>
-<div id="hud" hidden><div class="t"><div style="flex:1"><div id="pts">0</div><div class="o" id="heat"></div><div class="o" id="say" aria-live="polite"></div></div><button class="rb" id="bSp">1x</button><button class="rb" id="bSk">Pular</button></div><div id="prog"><b></b></div><button id="gas"></button></div>
+<div id="hud" hidden><div class="t"><div style="flex:1"><div id="pts">0</div><div class="o" id="heat"></div><div class="o" id="say" aria-live="polite"></div></div><button class="rb" id="bSp">1x</button><button class="rb" id="bSk">Pular</button></div><div id="prog"><b></b></div><div id="ctl"><div id="cr"><button id="bAuto"></button><button id="gas"></button></div><div id="trk"></div></div></div>
 <div id="wait" hidden>Preparando a pista...</div><button id="bCam" hidden></button><div id="veil" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <script src="lib/three.min.js"></script>
 <script>
