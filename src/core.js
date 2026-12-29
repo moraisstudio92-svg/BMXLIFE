@@ -44,7 +44,7 @@ const paintOf=(a,i)=>i==a.bike?a.paint:a.paints[i]||{...a.paint,...(BK[i].c?{fra
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function addXp(n){S.xp+=n;let up=0;while(S.xp>=xpN()){S.xp-=xpN();S.lvl++;S.gd+=2;up=1}return up}
 /* treino por toque: cada exercício tem limite de séries e depois descansa */
-const REST=20*60e3,TLMAX=12,tSets=l=>3+((l-1)>>1),tReps=l=>15+5*((l-1)%2),tNext=l=>24*l,rNeed=l=>Math.round(15*1.2**(l-2));
+const REST=5*60e3,TLMAX=12,tSets=l=>3+((l-1)>>1),tReps=l=>15+5*((l-1)%2),tNext=l=>24*l,rNeed=l=>Math.round(15*1.2**(l-2));
 function exS(a,k){const e=a.ex[k]||(a.ex[k]={n:0,t:0});if(e.t&&Date.now()>=e.t){e.n=0;e.t=0}return e}
 /* termina uma série: devolve o que mudou */
 function endSet(a,at,k,reps){const e=exS(a,k),mx=tSets(a.tl);e.n++;if(e.n>=mx)e.t=Date.now()+REST;let pts=reps*learn(a,at)*(1+.35*(a.tl-1))*3/EX[at].length,up=0;a.pp[at]=(a.pp[at]||0)+pts;while(a.at[at]<50&&a.pp[at]>=rNeed(a.at[at])){a.pp[at]-=rNeed(a.at[at]);a.at[at]++;up++}if(a.at[at]>=50)a.pp[at]=0;
@@ -97,7 +97,7 @@ function dust(g,n,x,y,p=2){return;for(let i=0;i<n;i++)g.parts.push({x,y,vx:(Math
 function crash(g){g.state='crash';g.ct=0;g.falls++;g.combo=0;g.am={};g.ph={};const vx=cl(g.vx,1,7);g.bk={x:g.x,y:g.y+.1,vx:vx*.5,vy:2.5,a:g.ang,w:3};g.bd={x:g.x,y:g.y+.9,vx:vx*.85,vy:3.6,a:g.ang,w:-6};
  if(g.fx){say('Caiu!',2);dust(g,14,g.x,g.y,3);play('queda',mode=='run'?1:.2);if(mode=='run')play('ohh',.8,{at:.12})}}
 function land(g){const p=g.plan,sl=slope(g.w,g.x);g.air=false;g.am={};g.ph={};g.y=g.w.h(g.x);if(p.fail)return crash(g);
- const vn=g.vy;g.v=Math.max(4.6,g.vx*Math.cos(sl)+Math.max(g.vy,-6)*Math.sin(sl));g.ang=cl(sl,-1,1);if(p.tl<.3)return;g.squash=cl(-vn/9,.2,1);dust(g,6,g.x-.4,g.y,1.6);
+ const vn=g.vy;g.v=Math.max(4.6,g.vx*Math.cos(sl)+Math.max(g.vy,-6)*Math.sin(sl));{const o=g.ang;g.ang=cl(sl,-1.15,1);g.aoff=cl(wrap(o-g.ang),-.5,.5)}g.imp=cl(-vn-(-g.vx*Math.tan(sl)),0,9);if(p.tl<.3)return;g.squash=cl(-vn/9,.2,1);dust(g,6,g.x-.4,g.y,1.6);
  if(g.fx)play('pouso',(mode=='run'?.9:.2)*(.45+.55*g.squash));if(!p.L.length){if(g.man&&p.tl>.5){g.score+=50;if(g.fx)say('Salto simples +50. Escolha uma manobra!',2)}return}
  const perf=Math.random()<.12+g.e.e*.012;let q=0;for(const t of p.L){const n=g.seen[t.k]=(g.seen[t.k]||0)+1;q+=t.p*Math.max(.55,1-.1*(n-1))}
  q*=(1+(p.L.length-1)*.5)*(1+g.e.s*.035)*(perf?1.25:1)*(p.fin?1.5:1)*(1+Math.min(g.combo,8)*.06)*(g.boost>0?1.4:1);g.boost=0;q=Math.round(q/10)*10;g.combo++;g.score+=q;g.best=Math.max(g.best,q);
@@ -112,8 +112,8 @@ let step=function(g,dt){const w=g.w;g.squash=Math.max(0,g.squash-dt*4);
   const vx=g.v*Math.cos(sl),vy=g.v*Math.sin(sl),nx=g.x+vx*dt,py=g.y+vy*dt-4.7*dt*dt,h=w.h(nx);
   if(py-h>.005&&g.v>1&&go&&g.w.lands.some(l=>Math.abs(l[0]-g.x)<.6)){g.x=nx;g.y=py;takeoff(g,sl)}else{g.x=nx;g.y=h;g.ang+=wrap(sl-g.ang)*Math.min(1,dt*18)}
   if(g.fx&&go&&Math.random()<dt*g.v*.6)dust(g,1,g.x-.5,g.y,.7)}
- else{const p=g.plan;g.at+=dt;g.vy-=9.8*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;const u=cl((g.at-p.r0)/Math.max(.05,p.r1-p.r0),0,1);g.ang=lerp(p.a0,p.a1,u*u*(3-2*u)*.6+u*.4);
-  g.am={};g.ph={};for(const q of p.pose)if(g.at>q.a&&g.at<q.b){const m=Math.min(1,(g.at-q.a)/.2,(q.b-g.at)/.2);g.am[q.k]=m;g.ph[q.k]=(g.at-q.a)/(Math.min(q.b,p.tl+.3)-q.a)}
+ else{const p=g.plan;g.at+=dt;g.vy-=9.8*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;const u=cl((g.at-p.r0)/Math.max(.05,p.r1-p.r0),0,1);g.ang=lerp(p.a0,p.a1,u*u*u*(u*(u*6-15)+10)*.55+u*u*(3-2*u)*.45);
+  g.am={};g.ph={};for(const q of p.pose)if(g.at>q.a&&g.at<q.b){const D=q.b-q.a,m=Math.min(1,(g.at-q.a)/Math.min(.26,D*.45),(q.b-g.at)/Math.min(.3,D*.45));g.am[q.k]=m;g.ph[q.k]=(g.at-q.a)/(Math.min(q.b,p.tl+.3)-q.a)}
   if((g.at>.05&&g.y<=w.h(g.x))||g.at>5)land(g)}
  g.wheel-=(g.air?Math.max(3,g.vx):g.v)*dt/.3;
  if(g.state=='go'&&g.x>w.fin&&!g.air){g.state='end';g.et=0}if(g.state=='end')g.et+=dt}
