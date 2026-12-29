@@ -15,6 +15,6 @@ function ridePose(h,b,p,o={}){const n=p.n,sw=o.sway||0,sc=h.R.hips.y-h.floor,ky=
  const spin=b.K.quaternion,whip=b.F.quaternion;
  for(const s of'LR'){const g=s=='L'?1:-1,w=p['g'+s],gp=b.grip(s).sub(HT).applyQuaternion(spin).add(HT),free=p['h'+s],t=free.clone().lerp(gp,w);const gd=V(-g*.12,-.42,.9),gn=V(0,-.9,-.42),fd=free.clone().sub(V(g*.2,1.35,-.05)).normalize(),fn=V(-g*.15,-.5,.85);
   P['h'+s]={p:t,dir:fd.lerp(gd,w).normalize(),palm:fn.lerp(gn,w).normalize(),pole:V(g*.9,.25+.2*(1-w),-.75),curl:lerp(p.cu*.6,1.12,w)};
-  const c=o.crank||0,pd=b.pedal(s,c).add(V(0,.011,0)).sub(HT).applyQuaternion(whip).add(HT),ph=o.pedalling?Math.sin(c+(g<0?Math.PI:0)):0,pt=lerp(.06+.16*ph,p['f'+s].z<-.8?1.35:.35,p.w);P['f'+s]={p:pd.lerp(p['f'+s],p.w),q:rx(pt).multiply(ry(g*.1)),sole:.04,pole:V(g*(.28+.25*p.w*(p['f'+s].z>0?1:0)),.25,1)}}
+  const c=o.crank||0,pd=b.pedal(s,c).add(V(0,.011,0)).sub(HT).applyQuaternion(whip).add(HT),ph=o.pedalling?Math.sin(c+(g<0?Math.PI:0)):0,pt=lerp(.06+.16*ph,p['f'+s].z<-.8?1.35:.35,p.w);P['f'+s]={p:pd.lerp(p['f'+s],p.w),q:rx(pt).multiply(ry(g*.1)),sole:.04,pole:V(g*(.28+.25*p.w*(p['f'+s].z>0?1:0)),.15,1).applyQuaternion(rx(cl(n-.75,0,.75)*2.2*p.w))}}
  h.pose(P)}
 function fallPose(h,t){const y=0,s=Math.sin(t*7)*.25,P={hip:V(0,0,0),pel:rx(.3),sa:rx(.5),sb:rx(.7),ch:rx(.85),nk:rx(.9),hd:rx(.8)};for(const k of'LR'){const g=k=='L'?1:-1;P['h'+k]={p:V(g*.42,.42+s*g,.62-s*.3),dir:V(g*.2,.3,.9),palm:V(0,-.6,.6),pole:V(g,-.2,0),curl:.35};P['f'+k]={p:V(g*.22,-.52+s*g*.5,.18-s*g),q:rx(.5+s),sole:.04,pole:V(g*.4,.2,1)}}h.pose(P)}

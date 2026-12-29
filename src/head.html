@@ -13,6 +13,7 @@ p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:
 button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #cv{position:fixed;left:0;top:0;width:100%;height:100%;display:block;background:#9fb9bd}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#fade{position:fixed;inset:0;background:#0c0a1c;opacity:0;pointer-events:none}#wait{position:fixed;inset:0;background:#1d1548;color:#fff;display:grid;place-items:center;font:400 22px Bungee,Impact,sans-serif}
 #home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px 34px}
 #home h1{font-size:clamp(44px,14vw,80px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;line-height:.95}
 #home h1 span{display:block;font-size:.5em;color:var(--sun);-webkit-text-stroke-width:8px;margin-top:8px}#home .big{max-width:420px}
@@ -55,11 +56,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 @media (orientation:landscape){.panel{top:0;left:46%;border-radius:22px 0 0 22px;box-shadow:-5px 0 0 var(--ink)}#top{right:54%}#tabs button{height:54px}#gas{bottom:14px;left:auto;right:14px;transform:none;width:230px}#prog{top:118px;right:50%}}
 </style></head><body>
 <canvas id="cv" aria-label="Pista de BMX"></canvas>
-<div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
+<div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
 <div id="top" hidden></div><div id="live" hidden></div>
 <section id="mk" class="panel" hidden><div class="in"><div class="seg" id="mkT"></div><div id="mkB"></div></div><div class="foot"><button class="big alt" id="mkR">Sortear</button><button class="big" id="mkOk">Pronto</button></div></section>
 <section id="hub" class="panel" hidden><div class="in" id="body"></div><nav id="tabs"></nav></section>
 <div id="hud" hidden><div class="t"><div style="flex:1"><div id="pts">0</div><div class="o" id="heat"></div><div class="o" id="say" aria-live="polite"></div></div><button class="rb" id="bSp">1x</button><button class="rb" id="bSk">Pular</button></div><div id="prog"><b></b></div><button id="gas"></button></div>
-<div id="veil" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<div id="wait" hidden>Preparando a pista...</div><div id="veil" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <script src="lib/three.min.js"></script>
 <script>

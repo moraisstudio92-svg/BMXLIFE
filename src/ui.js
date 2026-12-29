@@ -2,15 +2,15 @@
 let tab='diaria',shop='bikes',tsub='atr',note='',sayT=0,R=null;
 const say=(t,s=1.8)=>{sayT=s;$('say').textContent=t;if(!GYM.on)$('live').textContent=t};
 function onJump(g,q,L,perf){const nm=L.map(t=>t.n).join(' + ');
- if(mode=='run'){say(nm+(perf?', perfeito':'')+' +'+fmt(q),2.4);cheer(cl(q/1500,.25,1.2));[0,1,2].slice(0,L.length+1).forEach(i=>tone(440*[1,1.25,1.5][i],.12,'triangle',.09,undefined,i*.07))}
+ if(mode=='run'){say(nm+(perf?', perfeito':'')+' +'+fmt(q),2.4);play('torcida',cl(.3+q/4000,.3,.85));if(perf)play('corneta',.22,{at:.15});play('moeda',.4)}
  else{const m=Math.max(1,Math.round(q*.02));S.money+=m;R0+=m;say(nm+' +R$ '+m,2);addXp(.4);top_()}}
 let R0=0,Rt=0;
 function show(){const h=mode=='hub';$('home').hidden=mode!='home';$('mk').hidden=mode!='mk';$('hub').hidden=$('top').hidden=$('live').hidden=!h;$('hud').hidden=mode!='run';size();if(h){top_();hub()}}
 const top_=()=>{$('top').innerHTML=`<span class="chip">Nível <b>${S.lvl}</b></span><span class="chip"><b>R$</b> ${fmt(S.money)}</span><span class="chip">${GD} ${fmt(S.gd)}</span>`};
 let auto=0;
-function modal(t,html,btns,sec){clearInterval(auto);$('box').innerHTML=`<h2>${t}</h2>${html}`;btns.forEach(([n,f,alt],i)=>{const b=document.createElement('button');b.className='big'+(alt?' alt':'');b.textContent=n;b.onclick=()=>{clearInterval(auto);$('veil').hidden=true;f&&f()};$('box').append(b);if(sec&&!i){let s=sec;const u=()=>b.textContent=`${n} (${s})`;u();auto=setInterval(()=>{if(--s<=0)b.click();else u()},1000)}});$('veil').hidden=false}
-function idle(){const w=course(Math.min(S.open,4),Math.random()*1e6|0);if(theme!=w.st)setTheme(w.st);G=newRun(A(),w,1,true);if(ready3){track(w);if(GYM.on)TRK.visible=false}cam3.x=5;cam3.tx=4}
-function goHub(){mode='hub';R=null;say('',0);idle();save();show()}
+function modal(t,html,btns,sec){clearInterval(auto);$('box').innerHTML=`<h2>${t}</h2>${html}`;btns.forEach(([n,f,alt],i)=>{const b=document.createElement('button');b.className='big'+(alt?' alt':'');b.textContent=n;b.onclick=()=>{audio();play('clique',.6);clearInterval(auto);$('veil').hidden=true;f&&f()};$('box').append(b);if(sec&&!i){let s=sec;const u=()=>b.textContent=`${n} (${s})`;u();auto=setInterval(()=>{if(--s<=0)b.click();else u()},1000)}});$('veil').hidden=false}
+function idle(soft){if(soft)fade();const w=course(Math.min(S.open,4),Math.random()*1e6|0);if(theme!=w.st)setTheme(w.st);G=newRun(A(),w,1,true);if(ready3){track(w);if(GYM.on)TRK.visible=false}cam3.x=5;cam3.tx=4}
+function goHub(){fade();mode='hub';R=null;say('',0);idle();save();show()}
 
 /* criador */
 const OLD=()=>mkA({coach:1,style:0,look:{old:1,g:0,face:4,iris:0,skin:SKINS[2],hair:1,hairC:'#d9d9e3',head:2,headC:'#1d1a2e',eye:0,beard:2,body:2,top:3,topC:'#2f6bff',topC2:'#ffffff',sleeve:0,leg:0,legC:'#8b90a8',shoeC:'#ffffff',gloveC:SKINS[2]}});
@@ -25,7 +25,7 @@ function mkDraw(){const a=MA(),me=mkM=='me';$('mkT').innerHTML=MK.map((m,i)=>me&
  if(mkTab==3)h=me?'<p class="lb">Pelo que você ficou famoso nas pistas?</p>'+SPEC.map((s,i)=>`<button class="att ${a.style==i?'on':''}" data-st="${i}"><strong>${s[0]}</strong><small>${s[1]}</small></button>`).join(''):'<p class="lb">Jeito de pilotar</p>'+[['Voador','Salta mais alto (+3) e tem tempo para mais manobras.'],['Técnico','Técnica +2 e equilíbrio +1. Cai menos.'],['Veloz','Velocidade +3. Ganha bônus de tempo.']].map((s,i)=>`<button class="att ${a.style==i?'on':''}" data-st="${i}"><strong>${s[0]}</strong><small>${s[1]}</small></button>`).join('');
  h+=MK[mkTab][1].map(([n,k,pal,b])=>{if(me&&k=='gloveC')return'';const v=(b?a.paint:a.look)[k];return`<p class="lb">${n}</p>`+(pal?`<div class="sw">${pal.map((x,i)=>`<button data-k="${k}" data-v="${x}" data-b="${b||''}" aria-pressed="${v==x}" aria-label="${n}, cor ${i+1}" style="background:${x}"></button>`).join('')}</div>`:`<div class="op">${OPT[k].map((x,i)=>`<button data-k="${k}" data-n="${i}" aria-pressed="${v==i}">${x}</button>`).join('')}</div>`)}).join('');
  $('mkB').innerHTML=h;const n=$('nome');if(n)n.oninput=()=>a.name=n.value}
-$('mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();const d=b.dataset,a=MA(),sc=$('mk').querySelector('.in');
+$('mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();play('clique',.5);const d=b.dataset,a=MA(),sc=$('mk').querySelector('.in');
  if(d.m){mkTab=+d.m;mkDraw();sc.scrollTop=0}else if(d.k){(d.b?a.paint:a.look)[d.k]=d.n!=null?+d.n:d.v;if(mkM=='me')a.look.gloveC=a.look.skin;mkDraw()}else if(d.bk){a.bike=+d.bk;a.own=[a.bike];mkDraw()}else if(d.st){a.style=+d.st;mkDraw()}
  else if(b.id=='mkR'){a.look=rl();if(mkM=='me')a.look.old=1;a.paint=rb();if(mkM=='me')a.look.gloveC=a.look.skin;if(first){a.bike=Math.random()*3|0;a.own=[a.bike];a.style=Math.random()*3|0}mkDraw()}
  else if(b.id=='mkOk'){a.name=a.name.trim()||nm(a.look);if(mkM=='edit')return goHub();
@@ -55,7 +55,7 @@ function hub(){dayCheck();const a=A();let h='';$('tabs').innerHTML=Object.entrie
  if(tab=='bike'){h=`<div class="seg">${[['bikes','Bikes'],['pecas','Peças'],['visual','Visual']].map(([k,n])=>`<button data-sh="${k}" aria-pressed="${shop==k}">${n}</button>`).join('')}</div>`;
   if(shop=='bikes')h+=BK.map((b,i)=>[b,i]).filter(([b,i])=>i>2||a.own.includes(i)).map(([b,i])=>{const o=a.own.includes(i),us=a.bike==i;return`<div class="row"><canvas data-pb="${i}"></canvas><div><strong>${b.n}</strong><small>Velocidade +${b.v}, salto +${b.j}, equilíbrio +${b.e}</small></div>${b.win!=null&&!o?`<small style="max-width:92px">Prêmio: ${STAGES[b.win].n}</small>`:`<button class="btn" data-b="${i}" ${us||(!o&&(b.gd?S.gd<b.gd:S.money<b.p))?'disabled':''}>${us?'Em uso':o?'Usar':b.gd?b.gd+' '+GD:'R$ '+fmt(b.p)}</button>`}</div>`}).join('');
   if(shop=='pecas')h+=PT.map(([k,n,d])=>{const l=a.parts[k],p=pCost(l),mx=l>=15;return`<div class="row two"><div><strong>${n}, nível ${l}</strong><small>Melhora ${d}</small><div class="bar" style="margin-top:6px"><b style="width:${l/15*100}%"></b></div></div><button class="btn" data-pt="${k}" ${mx||S.money<p?'disabled':''}>${mx?'Máximo':'R$ '+fmt(p)}</button></div>`}).join('');
-  if(shop=='visual')h+=`<p>Mude cabelo, roupa, capacete e todas as cores da bike quando quiser, de graça.</p><button class="big" data-vis="1">Personalizar ${esc(a.name)}</button><button class="big alt" data-low="1">Gráficos: ${S.low?'leves':'máximos'}</button><button class="big alt" data-mute="1">Som: ${S.mute?'desligado':'ligado'}</button><button class="big alt" data-reset="1">Recomeçar do zero</button>`}
+  if(shop=='visual')h+=`<p>Mude cabelo, roupa, capacete e todas as cores da bike quando quiser, de graça.</p><button class="big" data-vis="1">Personalizar ${esc(a.name)}</button><button class="big alt" data-low="1">Gráficos: ${S.low?'leves':'máximos'}</button><button class="big alt" data-mus="1">Música: ${S.mus===false?'desligada':'ligada'}</button><button class="big alt" data-mute="1">Efeitos: ${S.mute?'desligados':'ligados'}</button><button class="big alt" data-reset="1">Recomeçar do zero</button>`}
  if(tab=='olheiro'){{const sc=scC();h=`<div class="row"><canvas id="pme"></canvas><div><strong>${esc(S.me.name)}</strong><small>Piloto aposentado, ${SPEC[S.me.style][0].toLowerCase()}. ${SPEC[S.me.style][1]}</small></div><button class="btn g2" data-me="1">Editar</button></div><h3 style="margin-top:16px">Sua equipe, ${S.ath.length} de ${slots()}</h3>`+S.ath.map((t,i)=>`<div class="row"><canvas data-pa="${i}"></canvas><div><strong>${esc(t.name)}</strong><small>Total ${AT.reduce((q,k)=>q+t.at[k[0]],0)}. Aprende ${t.pot.toFixed(1).replace('.',',')}x. Treinando ${AT.find(k=>k[0]==t.tr)[1].toLowerCase()}</small></div><button class="btn" data-sw="${i}" ${i==S.cur?'disabled':''}>${i==S.cur?'Com você':'Treinar'}</button></div>`).join('')+'<p style="font-size:14px;margin-top:8px">Quem não está com você continua treinando e rendendo dinheiro.</p>';
    if(S.ath.length>=slots())h+=`<p class="lb">${slots()<6?'Equipe cheia. Mais uma vaga no nível '+(slots()-1)*3+'.':'Equipe completa.'}</p>`;else h+=`<button class="big" data-scout="1" ${S.money<sc?'disabled':''}>Procurar talentos, R$ ${fmt(sc)}</button>`;
    if(S.cand)h+='<p class="lb">Encontrados</p>'+S.cand.map((t,i)=>`<div class="row"><canvas data-pc="${i}"></canvas><div><strong>${esc(t.name)}</strong><small>${AT.map(k=>k[1]+' '+t.at[k[0]]).join(', ')}. Aprende ${t.pot.toFixed(1).replace('.',',')}x</small></div><button class="btn" data-hire="${i}" ${S.money<t.cost||S.ath.length>=slots()?'disabled':''}>R$ ${fmt(t.cost)}</button></div>`).join('')}}
@@ -63,29 +63,30 @@ function hub(){dayCheck();const a=A();let h='';$('tabs').innerHTML=Object.entrie
  if($('pme'))mini(S.me,$('pme'));document.querySelectorAll('[data-pb]').forEach(e=>mini({...a,bike:+e.dataset.pb,paint:paintOf(a,+e.dataset.pb)},e,1));document.querySelectorAll('[data-pa]').forEach(e=>mini(S.ath[e.dataset.pa],e));document.querySelectorAll('[data-pc]').forEach(e=>mini(S.cand[e.dataset.pc],e));tick()}
 const rushC=()=>{const a=A();return Math.max(1,Math.ceil((need(a.at[a.tr])-a.tp)/learn(a)/90))};
 function tick(){const b=$('tb');if(!b)return;const a=A(),n=need(a.at[a.tr]),mx=a.at[a.tr]>=50;b.style.width=(mx?100:a.tp/n*100)+'%';$('tt').textContent=mx?'No máximo':`Próximo nível em ${fT((n-a.tp)/learn(a))}`;const r=$('rush');r.textContent=mx?'Escolha outro atributo':`Terminar agora, ${rushC()} ${rushC()>1?'guidões':'guidão'}`;r.disabled=mx||S.gd<rushC()}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){audio();tab=b.dataset.t;$('body').scrollTop=0;hub()}};
-$('body').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();const d=b.dataset,a=A(),ok=()=>{tone(520,.1,'triangle',.1,780);save();top_();hub()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){audio();play('clique',.6);tab=b.dataset.t;$('body').scrollTop=0;hub()}};
+$('body').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();const d=b.dataset,a=A(),ok=()=>{play(d.b||d.pt||d.tk||d.hire||d.scout||d.rush?'compra':'clique',.7);save();top_();hub()};
  if(d.d){if(S.dUsed>=DN){if(S.gd<3)return;S.gd-=3}S.dUsed++;if(S.dUsed==1)S.streak++;save();const w=course(S.open,Math.random()*1e6|0),q=ref(1.6+S.lvl*1.05);let par=0;for(let i=0;i<4;i++)par+=total(sim(q,w))/4;race({k:'d',w,par,tag:'Prova diária'})}
  else if(d.c){const i=+d.c,s=STAGES[i];S.money-=s.fee;save();const nm=new Set;while(nm.size<5)nm.add(pick(FN)+' '+pick(SN));champ({k:'c',st:i,heat:0,sta:1,pts:0,riv:[...nm].map((n,q)=>({n,a:ref(s.ref*[1.12,1,.92,.82,.7][q]),s:1,p:0}))})}
  else if(d.ts){tsub=d.ts;hub()}else if(d.at){if(a.tr!=d.at){a.tr=d.at;a.tp=0}ok()}
  else if(d.rush){const k=rushC();if(S.gd>=k){S.gd-=k;a.tp=0;a.at[a.tr]++;ok()}}
  else if(d.tk){const t=TR.find(q=>q.k==d.tk);S.money-=t.c;a.tricks.push(t.k);ok();modal(t.n,`<p>${esc(a.name)} aprendeu a manobra e já vai usar nos saltos.</p>`,[['Boa']])}
  else if(d.sh){shop=d.sh;hub()}else if(d.b){const i=+d.b,k=BK[i];if(!a.own.includes(i)){if(k.gd)S.gd-=k.gd;else S.money-=k.p;a.own.push(i)}const np=paintOf(a,i);a.paints[a.bike]=a.paint;a.paint=np;a.bike=i;ok();idle()}
- else if(d.pt){S.money-=pCost(a.parts[d.pt]);a.parts[d.pt]++;ok()}else if(d.vis)maker('edit');else if(d.me)maker('me');else if(d.low){S.low=!S.low;ok();applyQ()}else if(d.mute){S.mute=!S.mute;ok()}
+ else if(d.pt){S.money-=pCost(a.parts[d.pt]);a.parts[d.pt]++;ok()}else if(d.vis)maker('edit');else if(d.me)maker('me');else if(d.low){S.low=!S.low;ok();applyQ()}else if(d.mus){S.mus=S.mus===false;vols();ok()}else if(d.mute){S.mute=!S.mute;vols();ok()}
  else if(d.reset)modal('Recomeçar do zero?','<p>O atleta, as bikes e todo o progresso serão apagados.</p>',[['Apagar tudo',()=>{S=NEW();ME=OLD();save();G=null;mode='home';tab='diaria';setTheme(0);show()}],['Cancelar',null,1]]);
  else if(d.sw){S.cur=+d.sw;idle();ok()}
  else if(d.scout){S.money-=scC();S.cand=[0,1,2].map(()=>{const m=2+S.lvl*.7,at={};for(const k of AT)at[k[0]]=1+Math.floor(Math.random()*m);const pot=Math.round((1+Math.random()**2*1.5)*10)/10,i=Math.random()*3|0;const t=(L=>mkA({name:nm(L),look:L,paint:rb(),at,pot,bike:i,own:[i],style:Math.random()*3|0}))(rl());t.tricks=TR.filter(q=>q.tec<=at.tec*.8||q.tec==1).map(q=>q.k);t.cost=Math.round((AT.reduce((q,k)=>q+at[k[0]],0)*25*pot**2*off())/10)*10;return t});ok()}
  else if(d.hire){const t=S.cand.splice(+d.hire,1)[0];S.money-=t.cost;delete t.cost;S.ath.push(t);ok()}};
 
 /* provas */
-function race(r){R=r;mode='run';setTheme(r.w.st);G=newRun(A(),r.w,r.sta??1,true);track(r.w);cam3.x=5;cam3.tx=4;acc=0;show();$('heat').textContent=r.tag;gasUi();say('Valendo!');cheer(.6)}
+let fdT=0;function fade(){const f=$('fade');f.style.transition='none';f.style.opacity=1;clearTimeout(fdT);fdT=setTimeout(()=>{f.style.transition='opacity .45s';f.style.opacity=0},90)}
+function race(r){if(!stOk(r.w.st)){$('wait').hidden=false;ensure(r.w.st).then(()=>{$('wait').hidden=true;race(r)});return}fade();audio();R=r;r.hold=1.65;r.hs=0;mode='run';setTheme(r.w.st);G=newRun(A(),r.w,r.sta??1,true);track(r.w);cam3.x=5;cam3.tx=4;acc=0;show();$('heat').textContent=r.tag;gasUi();S.on&&0}
 function gasUi(){$('gas').innerHTML=`Gás<small>${G.gas} ${G.gas==1?'restante':'restantes'}</small>`;$('gas').disabled=!G.gas||G.boost>0}
-$('gas').onclick=()=>{audio();if(G&&G.gas>0&&G.boost<=0&&G.state=='go'){G.gas--;G.boost=6;gasUi();tone(200,.35,'sawtooth',.07,620)}};
+$('gas').onclick=()=>{audio();if(G&&G.gas>0&&G.boost<=0&&G.state=='go'&&!(R.hold>0)){G.gas--;G.boost=6;gasUi();play('giro',.9,{r:1.3});play('vai',.35)}};
 $('bSp').onclick=()=>{S.sp=S.sp==1?2:S.sp==2?4:1;$('bSp').textContent=S.sp+'x'};
-$('bSk').onclick=()=>{if(!G||mode!='run')return;G.fx=false;let n=0;while(G.state!='end'&&n++<20000)step(G,1/90);over()};
+$('bSk').onclick=()=>{if(!G||mode!='run')return;R.hold=0;G.fx=false;let n=0;while(G.state!='end'&&n++<20000)step(G,1/90);over()};
 function champ(r){const s=STAGES[r.st];r.w=course(r.st,Math.random()*1e6|0);r.tag=`${s.n}, prova ${r.heat+1} de ${s.heats}`;race(r)}
 function over(){const g=G,p=total(g),r=R;mode='over';addXp(0);const falls=g.falls?`, ${g.falls} ${g.falls>1?'quedas':'queda'}`:', sem quedas';
- if(r.k=='d'){const q=p/r.par,n=q>=1.25?3:q>=.95?2:q>=.65?1:0,m=Math.round(dPrize()*[.3,.6,1,1.5][n]),gd=[0,1,2,4][n];S.money+=m;S.gd+=gd;const up=addXp(18+n*14);save();if(n>1)cheer(1.4);
+ if(r.k=='d'){const q=p/r.par,n=q>=1.25?3:q>=.95?2:q>=.65?1:0,m=Math.round(dPrize()*[.3,.6,1,1.5][n]),gd=[0,1,2,4][n];S.money+=m;S.gd+=gd;const up=addXp(18+n*14);save();play(n>1?'campeao':n?'torcida':'ohh',.75);if(up)play('nivel',.7,{at:.8});
   return modal(['Não foi dessa vez','Boa volta','Voltaço!','Volta perfeita!'][n],`<p>${star(n)}</p><p><b>${fmt(p)}</b> pontos${falls}. Melhor salto: ${fmt(g.best)}.</p><p>Ganhou <b>R$ ${fmt(m)}</b>${gd?` e <b>${gd} ${GD}</b>`:''}.</p>${up?`<p>Subiu para o <b>nível ${S.lvl}</b>, +2 ${GD}</p>`:''}${n<3?`<p>3 estrelas pedia ${fmt(r.par*1.25)} pontos.</p>`:''}`,[['Continuar',goHub]])}
  const s=STAGES[r.st];r.pts+=p;r.sta=Math.min(1,g.sta+.25+eff(g.a).f*.008);for(const v of r.riv){const q=sim(v.a,r.w,v.s);v.p+=total(q);v.s=Math.min(1,q.sta+.25+v.a.at.fol*.008)}
  const rk=[...r.riv.map(v=>({n:v.n,p:v.p})),{n:g.a.name,p:r.pts,me:1}].sort((x,y)=>y.p-x.p),pos=rk.findIndex(q=>q.me)+1,tb=`<div style="margin:12px 0">${rk.map((q,i)=>`<div class="rk ${q.me?'me':''}"><span>${i+1}º</span><span>${esc(q.n)}</span><span>${fmt(q.p)}</span></div>`).join('')}</div>`;r.heat++;
@@ -94,20 +95,20 @@ function over(){const g=G,p=total(g),r=R;mode='over';addXp(0);const falls=g.fall
  if(pos==1&&!g.a.own.includes(s.bike)){g.a.own.push(s.bike);x+=`<p>Bike nova: <b>${BK[s.bike].n}</b>. Está na Bike Shop.</p>`}
  if(pos<4&&!S.spons.includes(r.st)){S.spons.push(r.st);x+=`<p>Patrocínio fechado: <b>${s.sp[0]}</b>, R$ ${s.sp[1]} por minuto.</p>`}
  if(pos<4&&S.open==r.st&&r.st<4){S.open++;x+=`<p>Liberou: <b>${STAGES[S.open].n}</b>.</p>`}
- if(addXp((pos<4?70:30)*(r.st+1)))x+=`<p>Subiu para o <b>nível ${S.lvl}</b></p>`;const win=pos==1&&r.st==4&&!S.champ;if(win)S.champ=true;save();if(pos<4)cheer(1.6);
+ if(addXp((pos<4?70:30)*(r.st+1)))x+=`<p>Subiu para o <b>nível ${S.lvl}</b></p>`;const win=pos==1&&r.st==4&&!S.champ;if(win)S.champ=true;save();play(pos<4?'campeao':'ohh',.9);if(pos==1)for(let i=0;i<3;i++)play('corneta',.4,{at:.2+i*.9});
  modal(pos==1?'Campeão!':pos<4?pos+'º lugar, pódio!':pos+'º lugar',`${tb}${k?`<p>Prêmio: <b>R$ ${fmt(m)}</b> e <b>${gd} ${GD}</b></p>`:'<p>Sem pódio desta vez. Treine os atributos e aprenda manobras novas antes de voltar.</p>'}${x}`,[['Continuar',()=>win?(goHub(),modal('Campeão mundial',`<p>${esc(g.a.name)} saiu do terrão do bairro e chegou no topo do mundo.</p><p>${esc(S.me.name)}, você voltou ao pódio sem subir na bike. Quem vai ser o próximo?</p>`,[['Continuar']])):goHub()]])}
 
 /* ---------- laço ---------- */
 let last=0,acc=0,uiT=0,svT=0;
-function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;T+=dt;
- if(S.on&&S.me){for(let i=0;i<S.ath.length;i++)if(train(S.ath[i],dt)&&i==S.cur&&mode=='hub'){tone(660,.1,'triangle',.05,880);hub()}S.money+=income()*dt}
- if(G&&(mode=='run'||mode=='hub')){acc+=dt*(mode=='run'?S.sp:1);while(acc>1/120&&G&&(mode=='run'||mode=='hub')){const b=G.boost;step(G,1/120);acc-=1/120;if(mode=='run'){if(G.boost>0&&(G.boost-=1/120)<=0||b>0&&G.boost<=0){G.boost=0;gasUi()}if(G.state=='end'&&G.et>1.6)over()}else if(G.state=='end'&&G.et>1)idle()}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;T+=dt;
+ if(S.on&&S.me){for(let i=0;i<S.ath.length;i++)if(train(S.ath[i],dt)&&i==S.cur&&mode=='hub'){play('nivel',.35);hub()}S.money+=income()*dt}
+ if(R&&R.hold>0&&mode=='run'){R.hold-=dt;const n=[1.6,1.1,.6,.1].filter(x=>R.hold<x).length;if(n>R.hs){R.hs=n;say(['3','2','1','Valendo!'][n-1],n==4?1.4:.6);play(n==4?'vai':'bip',.7,{r:1});if(n==4)play('torcida',.5)}acc=0}else if(G&&mode=='over'){if(G.state=='end')step(G,Math.min(dt,.03))}else if(G&&(mode=='run'||mode=='hub')){acc+=dt*(mode=='run'?S.sp:1);while(acc>1/120&&G&&(mode=='run'||mode=='hub')){const b=G.boost;step(G,1/120);acc-=1/120;if(mode=='run'){if(G.boost>0&&(G.boost-=1/120)<=0||b>0&&G.boost<=0){G.boost=0;gasUi()}if(G.state=='end'&&G.et>1.6)over()}else if(G.state=='end'&&G.et>1)idle(1)}
   if(sayT>0&&(sayT-=dt)<=0){$('say').textContent='';if(!GYM.on)$('live').textContent=''}
   if(mode=='run'&&T-uiT>.08){uiT=T;$('pts').textContent=fmt(G.score);$('prog').firstElementChild.style.left=cl(G.x/G.w.fin,0,1)*97+'%'}}
  if(mode=='hub'){Rt+=dt;if(Rt>30){S.rate=lerp(S.rate,R0/Rt,.4);R0=Rt=0}if(T-uiT>.4){uiT=T;tick();top_()}}
- if(S.on&&T-svT>8){svT=T;save()}draw(dt);requestAnimationFrame(loop)}
+ if(S.on&&T-svT>8){svT=T;save()}soundFrame();draw(dt)}
 function away(el){el=Math.min(el,28800);if(el<90)return;const b=AT.map(k=>A().at[k[0]]),a0=A();S.ath.forEach(a=>train(a,el));const m=Math.round(S.rate*.5*el+income()*el),u=AT.filter((k,i)=>a0.at[k[0]]>b[i]).map((k,i)=>`${k[1]} agora é ${a0.at[k[0]]}`);S.money+=m;top_();hub();save();modal('Enquanto você estava fora',`<p>${esc(a0.name)} andou por ${fT(el)} e ganhou <b>R$ ${fmt(m)}</b>.</p>${u.length?`<p>${u.join(', ')}.</p>`:''}`,[['Continuar']])}
-let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();if(S.on)save()}else if(hid&&mode=='hub'&&$('veil').hidden)away((Date.now()-hid)/1000)});
+let hid=0;document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();if(document.hidden){hid=Date.now();if(S.on)save()}else if(hid&&mode=='hub'&&$('veil').hidden)away((Date.now()-hid)/1000)});
 addEventListener('resize',size);addEventListener('contextmenu',e=>e.preventDefault());
 async function start(d){let o=null;try{o=d&&d.v==2?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(o&&o.v==2){S=Object.assign(NEW(),o);S.ath=S.ath.map(a=>mkA(a))}$('bSp').textContent=S.sp+'x';for(const a of S.ath)if(a.look.hair>11)a.look.hair=1;if(S.me)ME=S.me;show();$('bPlay').disabled=true;const pg=v=>{$('bPlay').textContent=v<1?'Carregando '+Math.round(v*100)+'%':S.on?'Continuar':'Começar'};pg(0);try{await boot3(pg)}catch(e){console.error(e);$('bPlay').textContent='O 3D não abriu neste navegador';return}$('bPlay').disabled=false;last=performance.now();if(S.on&&!S.me)maker('me');else if(S.on){const el=(Date.now()-S.last)/1000;goHub();away(el)}else show();requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>S);
