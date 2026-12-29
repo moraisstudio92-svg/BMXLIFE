@@ -1,6 +1,8 @@
 /* ================= academia: um exercício real por atributo ================= */
-const EX={for:[['Agachamento com barra','squat'],['Levantamento terra','dead'],['Supino reto','bench']],fol:[['Esteira','run'],['Bike ergométrica','spin']],tec:[['Bunny hop nos cones','hop']],equ:[['Prancha de equilíbrio','board']],est:[['Cama elástica','tramp']]};
-const GYM={on:false,k:'',i:0,t:0,g:null,eq:null};
+const EX={for:[['Agachamento com barra','squat','repetições'],['Levantamento terra','dead','repetições'],['Supino reto','bench','repetições']],fol:[['Esteira','run','minutos'],['Bike ergométrica','spin','minutos']],tec:[['Bunny hop nos cones','hop','saltos']],equ:[['Prancha de equilíbrio','board','balanços']],est:[['Cama elástica','tramp','saltos']]};
+/* segundos por repetição e quanto a animação anda em cada uma */
+const RT={squat:2.1,dead:2.2,bench:1.8,run:1.4,spin:1.4,hop:1.9,board:1.6,tramp:1.55},PT_={squat:3.1,dead:3.4,bench:2.8,run:1.4,spin:1.4,hop:2.1,board:1.6,tramp:1.55};
+const GYM={set:null,sel:'',tt:0,msg:null,on:false,k:'',i:0,t:0,g:null,eq:null};
 function gymRoom(){const G=GYM.g=new THREE.Group,B=new Batch,wh=mat('wall'),st=mat('',{color:0x26262c,metalness:.7,roughness:.35}),r=rng(3);B.quad(mat('rub',{color:0xffffff}),[-7,0,4],[7,0,4],[7,0,-4.5],[-7,0,-4.5],[1,1,1],.6);B.quad(mat('brick',{color:0xb9a8a0}),[-7,0,-4.5],[7,0,-4.5],[7,4.6,-4.5],[-7,4.6,-4.5],[.75,.75,.75],.55);B.quad(wh,[-7,0,4],[-7,0,-4.5],[-7,4.6,-4.5],[-7,4.6,4],[.6,.62,.66],.3);B.quad(wh,[7,0,-4.5],[7,0,4],[7,4.6,4],[7,4.6,-4.5],[.6,.62,.66],.3);B.quad(mat('conc',{side:2}),[-7,4.6,-4.5],[7,4.6,-4.5],[7,4.6,4],[-7,4.6,4],[.45,.45,.48],.3);
  for(let x=-6.6;x<7;x+=2.2){B.box(st,x,4.3,-.2,.14,.3,8.6)}
  /* rack de halteres */for(let k=0;k<3;k++){B.box(st,-4.1,.35+k*.42,-4,3.2,.05,.42);for(let i=0;i<9;i++){const x=-5.5+i*.35,y=.42+k*.42,R=.055+(2-k)*.018;for(const s of[-1,1])B.box(st,x,y,-4+s*.1,R*2,R*2,.09,[.8,.8,.8]);B.box(mat('',{color:0xd5d7dc,metalness:1,roughness:.25}),x,y+R*.75,-4,.03,.03,.16)}}for(const x of[-5.7,-2.5])B.box(st,x,0,-4.05,.08,1.5,.5);

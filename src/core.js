@@ -32,19 +32,23 @@ const rlF=(L,r)=>{if(!L.g&&[3,4,7,10,11].includes(L.hair))L.hair=[1,2,5,6,8][r()
 const rl=(r=Math.random)=>rlF({g:r()<.42?1:0,face:r()*5|0,iris:r()<.7?0:1+(r()*2|0),skin:pick(SKINS,r),hair:r()*12|0,hairC:pick(HAIRC.slice(0,5),r),head:[0,0,0,1,2,3,4,5][r()*8|0],headC:pick(PAL,r),eye:r()<.6?0:1+(r()*2|0),beard:r()<.6?0:1+(r()*2|0),body:r()*3|0,top:r()*4|0,topC:pick(PAL,r),topC2:pick(PAL,r),sleeve:r()*3|0,leg:r()*2|0,legC:pick(PAL,r),shoeC:pick(PAL,r),gloveC:pick(PAL,r)},r);
 const nm=L=>pick(L.g?FF:FM)+' '+pick(SN);
 const rb=(r=Math.random)=>({frame:pick(PAL,r),rim:pick(PAL,r),tire:r()<.6?'#17123a':pick(PAL,r),bar:pick(PAL,r),grip:pick(PAL,r),seat:pick(PAL,r)});
-const mkA=(o={})=>Object.assign({name:'',look:{skin:SKINS[2],hair:2,hairC:HAIRC[0],head:0,headC:'#ffd02e',eye:0,beard:0,body:1,top:1,topC:'#ff4b36',topC2:'#ffffff',sleeve:0,leg:0,legC:'#1d1a2e',shoeC:'#ffffff',gloveC:'#1d1a2e'},paint:{frame:'#12a5ad',rim:'#ffd02e',tire:'#17123a',bar:'#1d1a2e',grip:'#ff4b36',seat:'#1d1a2e'},style:0,bike:0,own:[0],parts:{quadro:0,rodas:0,guidao:0,corrente:0},at:{for:2,fol:2,tec:2,equ:2,est:2},tr:'for',tp:0,tricks:['nh'],pot:1,paints:{}},o);
+const mkA=(o={})=>Object.assign({name:'',look:{skin:SKINS[2],hair:2,hairC:HAIRC[0],head:0,headC:'#ffd02e',eye:0,beard:0,body:1,top:1,topC:'#ff4b36',topC2:'#ffffff',sleeve:0,leg:0,legC:'#1d1a2e',shoeC:'#ffffff',gloveC:'#1d1a2e'},paint:{frame:'#12a5ad',rim:'#ffd02e',tire:'#17123a',bar:'#1d1a2e',grip:'#ff4b36',seat:'#1d1a2e'},style:0,bike:0,own:[0],parts:{quadro:0,rodas:0,guidao:0,corrente:0},at:{for:2,fol:2,tec:2,equ:2,est:2},tr:'for',tp:0,tricks:['nh'],pot:1,paints:{},tl:1,tx:0,ex:{},pp:{}},o);
 const NEW=()=>({v:2,me:null,on:false,ath:[mkA()],cur:0,money:100,gd:5,xp:0,lvl:1,open:0,spons:[],med:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],champ:false,day:'',dUsed:0,dStars:0,streak:0,rate:.3,last:0,mute:false,mus:true,cam:0,low:false,sp:1,cand:null});
 let S=NEW();const KEY='bmx-vida-atleta-2',A=()=>S.ath[S.cur];
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const SPEC=[['Lenda do salto','Sua equipe treina força 30% mais rápido.','for'],['Mestre da técnica','Sua equipe treina técnica 30% mais rápido.','tec'],['Caça-talentos','Procurar e contratar custa 30% menos.','']];
-const learn=a=>a.pot*(S.me&&SPEC[S.me.style][2]==a.tr?1.3:1),off=()=>S.me&&S.me.style==2?.7:1,slots=()=>Math.min(6,2+(S.lvl/3|0));
+const learn=(a,k=a.tr)=>a.pot*(S.me&&SPEC[S.me.style][2]==k?1.3:1),off=()=>S.me&&S.me.style==2?.7:1,slots=()=>Math.min(6,2+(S.lvl/3|0));
 const need=l=>12*1.22**(l-2),xpN=()=>Math.round(60*S.lvl**1.45);
 function eff(a){const b=BK[a.bike],p=a.parts,s=a.style;return{v:a.at.for+b.v+p.rodas*.8+(s==2?3:0),j:a.at.for*.8+b.j+p.quadro*.8+(s==0?3:0),f:a.at.fol+p.corrente,t:a.at.tec+(s==1?2:0),e:a.at.equ+b.e+p.guidao*.8+(s==1?1:0),s:a.at.est}}
 const paintOf=(a,i)=>i==a.bike?a.paint:a.paints[i]||{...a.paint,...(BK[i].c?{frame:BK[i].c[0],rim:BK[i].c[1]}:{})};
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function addXp(n){S.xp+=n;let up=0;while(S.xp>=xpN()){S.xp-=xpN();S.lvl++;S.gd+=2;up=1}return up}
-/* treino corre sempre, até com o jogo fechado */
-function train(a,dt){a.tp+=dt*learn(a);let up=false;while(a.at[a.tr]<50&&a.tp>=need(a.at[a.tr])){a.tp-=need(a.at[a.tr]);a.at[a.tr]++;up=true}if(a.at[a.tr]>=50)a.tp=0;return up}
+/* treino por toque: cada exercício tem limite de séries e depois descansa */
+const REST=20*60e3,TLMAX=12,tSets=l=>3+((l-1)>>1),tReps=l=>15+5*((l-1)%2),tNext=l=>24*l,rNeed=l=>Math.round(15*1.2**(l-2));
+function exS(a,k){const e=a.ex[k]||(a.ex[k]={n:0,t:0});if(e.t&&Date.now()>=e.t){e.n=0;e.t=0}return e}
+/* termina uma série: devolve o que mudou */
+function endSet(a,at,k,reps){const e=exS(a,k),mx=tSets(a.tl);e.n++;if(e.n>=mx)e.t=Date.now()+REST;let pts=reps*learn(a,at)*(1+.35*(a.tl-1))*3/EX[at].length,up=0;a.pp[at]=(a.pp[at]||0)+pts;while(a.at[at]<50&&a.pp[at]>=rNeed(a.at[at])){a.pp[at]-=rNeed(a.at[at]);a.at[at]++;up++}if(a.at[at]>=50)a.pp[at]=0;
+ let tl=0;a.tx++;if(a.tl<TLMAX&&a.tx>=tNext(a.tl)){a.tx=0;a.tl++;tl=1}return{up,tl,rest:!!e.t}}
 const income=()=>S.spons.reduce((t,i)=>t+STAGES[i].sp[1],0)/60+S.ath.reduce((t,a,i)=>i==S.cur?t:t+AT.reduce((q,k)=>q+a.at[k[0]],0)*.35/60,0);
 
 /* ---------- pista ---------- */
