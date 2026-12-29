@@ -90,7 +90,7 @@ function camUi(){const b=$('bCam'),h=mode=='hub'&&!(tab=='treino'&&tsub=='atr');
 $('bCam').onclick=()=>{audio();play('clique',.6);S.cam=((S.cam||0)+1)%3;camUi();save();if(mode=='hub'&&tab=='bike')hub()};
 /* provas */
 let fdT=0;function fade(){const f=$('fade');f.style.transition='none';f.style.opacity=1;clearTimeout(fdT);fdT=setTimeout(()=>{f.style.transition='opacity .45s';f.style.opacity=0},90)}
-function race(r){if(!stOk(r.w.st)){$('wait').hidden=false;ensure(r.w.st).then(()=>{$('wait').hidden=true;race(r)});return}fade();audio();R=r;r.hold=1.65;r.hs=0;mode='run';setTheme(r.w.st);G=newRun(A(),r.w,r.sta??1,true);G.man=!S.auto;track(r.w);cam3.x=5;cam3.tx=4;acc=0;trBuild();show();$('heat').textContent=r.tag;gasUi();S.on&&0}
+function race(r){if(!stOk(r.w.st)){$('wait').hidden=false;ensure(r.w.st).then(()=>{$('wait').hidden=true;race(r)});return}fade();audio();R=r;r.hold=3.4;r.hs=0;mode='run';setTheme(r.w.st);G=newRun(A(),r.w,r.sta??1,true);G.man=!S.auto;track(r.w);cam3.x=5;cam3.tx=4;acc=0;trBuild();show();$('heat').textContent=r.tag;gasUi();S.on&&0}
 /* botões de manobra */
 function trBuild(){const a=A();$('trk').innerHTML=TR.map(t=>{const o=a.tricks.includes(t.k);return`<button data-tr="${t.k}" class="${o?'':'no'}" aria-label="${t.n}${o?'':', bloqueada'}"><span>${t.n}</span><small>${o?t.p:'Téc. '+t.tec}</small></button>`}).join('');autoUi()}
 function autoUi(){$('bAuto').innerHTML=`Auto<small>${S.auto?'ligado':'desligado'}</small>`;$('bAuto').setAttribute('aria-pressed',!!S.auto);$('trk').classList.toggle('au',!!S.auto)}
@@ -103,7 +103,7 @@ addEventListener('keydown',e=>{const n='1234567890'.indexOf(e.key);if(mode=='run
 function gasUi(){$('gas').innerHTML=`Gás<small>${G.gas} ${G.gas==1?'restante':'restantes'}</small>`;$('gas').disabled=!G.gas||G.boost>0}
 $('gas').onclick=()=>{audio();if(G&&G.gas>0&&G.boost<=0&&G.state=='go'&&!(R.hold>0)){G.gas--;G.boost=6;gasUi();play('giro',.9,{r:1.3});play('vai',.35)}};
 $('bSp').onclick=()=>{S.sp=S.sp==1?2:S.sp==2?4:1;$('bSp').textContent=S.sp+'x'};
-$('bSk').onclick=()=>{if(!G||mode!='run')return;R.hold=0;G.fx=false;G.man=false;let n=0;while(G.state!='end'&&n++<20000)step(G,1/90);over()};
+$('bSk').onclick=()=>{if(!G||mode!='run')return;R.hold=0;$('cnt').classList.remove('go');G.fx=false;G.man=false;let n=0;while(G.state!='end'&&n++<20000)step(G,1/90);over()};
 function champ(r){const s=STAGES[r.st];r.w=course(r.st,Math.random()*1e6|0);r.tag=`${s.n}, prova ${r.heat+1} de ${s.heats}`;race(r)}
 function over(){const g=G,p=total(g),r=R;mode='over';addXp(0);const falls=g.falls?`, ${g.falls} ${g.falls>1?'quedas':'queda'}`:', sem quedas';
  if(r.k=='d'){const q=p/r.par,n=q>=1.25?3:q>=.95?2:q>=.65?1:0,m=Math.round(dPrize()*[.3,.6,1,1.5][n]),gd=[0,1,2,4][n];S.money+=m;S.gd+=gd;const up=addXp(18+n*14);save();play(n>1?'campeao':n?'torcida':'ohh',.75);if(up)play('nivel',.7,{at:.8});
@@ -122,7 +122,7 @@ function over(){const g=G,p=total(g),r=R;mode='over';addXp(0);const falls=g.fall
 let last=0,acc=0,uiT=0,svT=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;T+=dt;
  if(S.on&&S.me){setFrame(dt);S.money+=income()*dt}
- if(R&&R.hold>0&&mode=='run'){R.hold-=dt;const n=[1.6,1.1,.6,.1].filter(x=>R.hold<x).length;if(n>R.hs){R.hs=n;say(['3','2','1',S.auto?'Valendo!':'Valendo! Escolha as manobras'][n-1],n==4?2.4:.6);play(n==4?'vai':'bip',.7,{r:1});if(n==4)play('torcida',.5)}acc=0}else if(G&&mode=='over'){if(G.state=='end')step(G,Math.min(dt,.03))}else if(G&&(mode=='run'||mode=='hub')){const slo=mode=='run'&&S.sp==1&&G.air&&G.plan&&G.plan.fin&&G.at>.35&&G.at<G.plan.tl-.4?.5:1;if(mode=='run'&&!G.sf&&G.w.fs&&G.x>G.w.fs-9){G.sf=1;say('Rampa final! Vale 1,5x',2.2);play('vai',.6);play('torcida',.6)}acc+=dt*(mode=='run'?S.sp:1)*slo;while(acc>1/120&&G&&(mode=='run'||mode=='hub')){const b=G.boost;step(G,1/120);acc-=1/120;if(mode=='run'){if(G.boost>0&&(G.boost-=1/120)<=0||b>0&&G.boost<=0){G.boost=0;gasUi()}if(G.state=='end'&&G.et>1.6)over()}else if(G.state=='end'&&G.et>1)idle(1)}
+ if(R&&R.hold>0&&mode=='run'){R.hold-=dt;const n=[3.1,2.1,1.1,.1].filter(x=>R.hold<x).length;if(n>R.hs){R.hs=n;if(n<4){const c=$('cnt');c.textContent=4-n;c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}else{$('cnt').classList.remove('go');say(S.auto?'Valendo!':'Valendo! Escolha as manobras',2.4)}play(n==4?'vai':'bip',.7,{r:1});if(n==4)play('torcida',.5)}acc=0}else if(G&&mode=='over'){if(G.state=='end')step(G,Math.min(dt,.03))}else if(G&&(mode=='run'||mode=='hub')){const slo=mode=='run'&&S.sp==1&&G.air&&G.plan&&G.plan.fin&&G.at>.35&&G.at<G.plan.tl-.4?.5:1;if(mode=='run'&&!G.sf&&G.w.fs&&G.x>G.w.fs-9){G.sf=1;say('Rampa final! Vale 1,5x',2.2);play('vai',.6);play('torcida',.6)}acc+=dt*(mode=='run'?S.sp:1)*slo;while(acc>1/120&&G&&(mode=='run'||mode=='hub')){const b=G.boost;step(G,1/120);acc-=1/120;if(mode=='run'){if(G.boost>0&&(G.boost-=1/120)<=0||b>0&&G.boost<=0){G.boost=0;gasUi()}if(G.state=='end'&&G.et>1.6)over()}else if(G.state=='end'&&G.et>1)idle(1)}
   if(sayT>0&&(sayT-=dt)<=0){$('say').textContent='';if(!GYM.on)$('live').textContent=''}
   if(mode=='run'&&T-uiT>.08){uiT=T;trUi();$('pts').textContent=fmt(G.score);$('prog').firstElementChild.style.left=cl(G.x/G.w.fin,0,1)*97+'%'}}
  if(mode=='hub'){Rt+=dt;if(Rt>30){S.rate=lerp(S.rate,R0/Rt,.4);R0=Rt=0}if(T-uiT>.4){uiT=T;tick();top_()}}

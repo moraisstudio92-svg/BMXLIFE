@@ -60,10 +60,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-of
 #box{background:#fff;border-radius:22px;padding:22px 20px;width:min(440px,100%);max-height:100%;overflow:auto}#box h2{font-size:26px;margin-bottom:10px}#box p+p{margin-top:9px}
 .rk{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:7px 10px;border-radius:9px;font-weight:600}.rk.me{background:var(--sun)}
 @media (orientation:landscape){.panel{top:0;left:46%;border-radius:22px 0 0 22px;box-shadow:-5px 0 0 var(--ink)}#top{right:54%}#tabs button{height:54px}#bCam.h{top:auto;bottom:12px;right:auto;left:12px}#trk{grid-template-columns:repeat(10,minmax(0,1fr))}#trk button{height:52px}#cr{width:300px;justify-self:end}#gas,#bAuto{height:46px}#prog{top:118px;right:50%}}
-</style></head><body>
+#cnt{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);font:400 min(46vw,34vh)/1 Bungee,Impact,sans-serif;color:#fff;-webkit-text-stroke:.035em #14102e;paint-order:stroke fill;pointer-events:none;opacity:0;z-index:6}#cnt.go{opacity:1;animation:cnt .3s ease-out}@keyframes cnt{0%{transform:translate(-50%,-50%) scale(1.6)}100%{transform:translate(-50%,-50%) scale(1)}}@media(prefers-reduced-motion:reduce){#cnt.go{animation:none}}</style></head><body>
 <canvas id="cv" aria-label="Pista de BMX"></canvas>
 <div id="novo" role="status" hidden>Jogo atualizado</div><div id="fade"></div><div id="home" hidden><h1>BMX<span>Vida de Atleta</span></h1><button class="big" id="bPlay">Começar</button></div>
-<div id="top" hidden></div><div id="live" hidden></div>
+<div id="top" hidden></div><div id="live" hidden></div><div id="cnt" aria-live="assertive"></div>
 <section id="mk" class="panel" hidden><div class="in"><div class="seg" id="mkT"></div><div id="mkB"></div></div><div class="foot"><button class="big alt" id="mkR">Sortear</button><button class="big" id="mkOk">Pronto</button></div></section>
 <section id="hub" class="panel" hidden><div class="in" id="body"></div><nav id="tabs"></nav></section>
 <div id="hud" hidden><div class="t"><div style="flex:1"><div id="pts">0</div><div class="o" id="heat"></div><div class="o" id="say" aria-live="polite"></div></div><button class="rb" id="bSp">1x</button><button class="rb" id="bSk">Pular</button></div><div id="prog"><b></b></div><div id="ctl"><div id="cr"><button id="bAuto"></button><button id="gas"></button></div><div id="trk"></div></div></div>
