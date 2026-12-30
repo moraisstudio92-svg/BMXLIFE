@@ -16,7 +16,7 @@ curl -fL# -o "$T/motor.zip" "https://github.com/electron/electron/releases/downl
 curl -fsSL -o "$T/app.zip" "$SITE/app.zip"
 confere(){ [ "$(shasum -a 256 "$1" | cut -d' ' -f1)" = "$2" ] || { echo "O arquivo baixado veio diferente do esperado. Rode o comando de novo."; exit 1; }; }
 confere "$T/motor.zip" $SOMA
-confere "$T/app.zip" f42e083260cfe3ac5d355e9c67afa8ede57943cd571ddcba519a4e84800dd1ee
+confere "$T/app.zip" 7f3e7940bd1be8b77c3f2ba3c96432d651fe5ea1474632e670c661667c92259a
 echo "2 de 3: montando o app..."
 ditto -xk "$T/motor.zip" "$T/m"; ditto -xk "$T/app.zip" "$T/a"
 APP="$T/$NOME.app"; mv "$T/m/Electron.app" "$APP"; R="$APP/Contents/Resources"; I="$APP/Contents/Info.plist"
