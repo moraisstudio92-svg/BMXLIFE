@@ -21,16 +21,17 @@ const crewKey=()=>S.ath.length+':'+[...YG.keys()].filter(a=>S.ath.includes(a)).l
 /* cada um guarda corpo, bike e molas próprios; trocar de piloto só troca quem a câmera segue */
 const grab=()=>({h:HERO,b:BIKE,HR:RIG_.HR,BR:RIG_.BR,k:heroK,s:[pzC,pzV,BD,lgx,pedK,steer,tilt_,look_,turn_,vk,lift,sway]});
 function wear_(r){HERO=r.h;BIKE=r.b;RIG_.HR=r.HR;RIG_.BR=r.BR;heroK=r.k;[pzC,pzV,BD,lgx,pedK,steer,tilt_,look_,turn_,vk,lift,sway]=r.s}
-function crewSwap(){const a=A();if(!ready3||actA===a)return;const r=TM.get(a);if(r){TM.delete(a);if(S.ath.includes(actA))TM.set(actA,grab());else{HERO.kill();BIKE.root.removeFromParent()}wear_(r)}actA=a}
+const seen_=()=>{for(const r of[RIG_.HR,RIG_.BR])r.o.visible=true;HERO.root.visible=BIKE.root.visible=true};
+function crewSwap(){const a=A();if(!ready3||actA===a)return;const r=TM.get(a);if(r){TM.delete(a);if(S.ath.includes(actA))TM.set(actA,grab());else{HERO.kill();BIKE.root.removeFromParent()}wear_(r)}actA=a;seen_();HERO.cur=null;GYM.bl=null;GYM.k='';lastM=''}
 function crewIdle(){if(crewKey()!=S.ath.length+':'+S.ath.length+':'+S.ath.length)crewReset();for(const[a,r]of TM)if(!S.ath.includes(a)){r.h.kill();r.HR.o.removeFromParent();r.BR.o.removeFromParent();TM.delete(a)}crewSwap();const g=YG.get(A());for(const q of YG.values())q.fx=q==g;return g}
-function crewPick(i){if(i==S.cur||GYM.set)return;S.cur=i;crewSwap();G=crewIdle();PV.g=null;save();top_();hub()}
+function crewPick(i){if(i==S.cur||!S.ath[i])return;if(GYM.set){GYM.set=null;gx0()}S.cur=i;crewSwap();G=crewIdle();PV.g=null;save();top_();hub()}
 function crewStep(dt){YT+=dt;for(const g of YG.values()){if(g!=G)g.pv=[g.x,g.y,g.ang,g.wheel,g.state,g.dir];const d=g.dir;step(g,g.state=='turn'?dt*g.k:dt);if(d<0&&g.dir>0){g.n++;const e=YT+g.o-g.n*YP;g.k=1+cl(e*.5,-.22,.22)}}}
 function crewDraw(dt,uni){const lb=$('tags');if(GYM.on||!G||!G.w.yard){lb.hidden=true;return}
  /* monta um corpo por vez para não travar */if(T-yB>.3)for(const a of S.ath)if(a!==actA&&!TM.has(a)){yB=T;const L=kitL(a),p=kitP(a),HR=mkRig(),BR=mkRig(),h=new Human(L,HR.i),b=new Bike(p,a.bike,BR.i);TM.set(a,{h,b,HR,BR,k:JSON.stringify([L,p,a.bike]),s:[null,{},null,0,0,0,0,0,0,Math.random()*6,0,0]});break}
  const me=grab(),sp=SPT,k=cl(acc*120,0,1);let dr=0;for(const[a,r]of TM){const g=YG.get(a);if(!g)continue;wear_(r);const L=kitL(a),p=kitP(a),K=JSON.stringify([L,p,a.bike]);if(K!=heroK&&!dr){dr=1;const o=JSON.parse(heroK);if(JSON.stringify(o[0])!=JSON.stringify(L))HERO.dress(L);if(JSON.stringify(o.slice(1))!=JSON.stringify([p,a.bike]))BIKE.make(p,a.bike);heroK=K}
   const v=g.pv,s=[g.x,g.y,g.ang,g.wheel];if(v&&v[4]==g.state&&v[5]==g.dir&&Math.abs(g.x-v[0])<.5){g.x=lerp(v[0],s[0],k);g.y=lerp(v[1],s[1],k);g.ang=s[2]-wrap(s[2]-v[2])*(1-k);g.wheel=lerp(v[3],s[3],k)}
   const on=Math.abs(spot(g).x-cam3.tx)<(uni?16:12);if(on)rideFrame(g,dt);r.HR.o.visible=r.BR.o.visible=on;g.x=s[0];g.y=s[1];g.ang=s[2];g.wheel=s[3];const q=grab();r.s=q.s;r.k=q.k}
- wear_(me);SPT=sp;
+ wear_(me);SPT=sp;RIG_.HR.o.visible=RIG_.BR.o.visible=true;
  /* nomes em cima de cada um */if(S.ath.length<2||uni){lb.hidden=true;return}lb.hidden=false;const v=V();S.ath.forEach((a,i)=>{let e=lb.children[i];if(!e){e=document.createElement('span');lb.append(e)}const h=a===actA?HERO:TM.has(a)&&TM.get(a).HR.o.visible?TM.get(a).h:null;if(!h){e.style.opacity=0;return}h.b.head.getWorldPosition(v);v.y+=.34;v.project(CM);const n=a.name.split(' ')[0];if(e.textContent!=n)e.textContent=n;e.className=a===actA?'on':'';const x=(v.x+1)/2*VW,y=(1-v.y)/2*VH;e.style.opacity=y<74||x<10||x>VW-10?0:1;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`});while(lb.children.length>S.ath.length)lb.lastChild.remove()}
 /* toque no piloto para acompanhar */
 function crewTap(x,y){if(BARM){x-=BL;y-=innerHeight-BH+3}let b=null,d=56;const v=V();S.ath.forEach((a,i)=>{const r=TM.get(a);if(!r||!r.HR.o.visible)return;r.h.b.chest.getWorldPosition(v);v.project(CM);const q=Math.hypot((v.x+1)/2*VW-x,(1-v.y)/2*VH-y);if(q<d){d=q;b=i}});if(b!=null){play('clique',.6);crewPick(b)}}
