@@ -4,12 +4,12 @@ const tName=()=>(S.team&&S.team.name)||('Equipe '+((S.me||ME).name||'BMX').split
 const KIT0=()=>({name:'',on:false,bk:true,own:false,k:{top:4,topC:'#ff4b36',topC2:'#ff9d1c',topC3:'#c6f135',sleeve:1,leg:4,legC:'#ff4b36',shoeC:'#1d1a2e',gloveC:'#1d1a2e',head:7,headC:'#ffffff',headC2:'#ff4b36',headG:2,headF:0,eye:2,prot:0,protC:'#ffffff',protC2:'#ff4b36'},p:{frame:'#ff4b36',rim:'#c6f135',tire:'#17123a',bar:'#1d1a2e',grip:'#ff9d1c',seat:'#1d1a2e'}});
 const team=()=>S.team||(S.team=KIT0());
 /* roupa e bike como aparecem na tela: o uniforme cobre a roupa própria */
-function kitL(a){if(!S.ath.includes(a))return a.look;const t=S.team,L={...a.look,tn:tName().toUpperCase().slice(0,14)};if(!t||!t.on)return L;const k={...t.k};if(t.own)for(const q of['head','headG','headF','eye'])delete k[q];return Object.assign(L,k)}
+function kitL(a){if(!S.ath.includes(a))return a.look;const t=S.team,L={...a.look,tn:tName().toUpperCase().slice(0,14)};if(!t||!t.on)return L;const k={...t.k};if(t.own)for(const q of['head','headG','headF','eye','eyeL','eyeC','eyeC2'])delete k[q];return Object.assign(L,k)}
 const kitP=a=>S.team&&S.team.on&&S.team.bk&&S.ath.includes(a)?{...a.paint,...S.team.p}:a.paint;
 /* o treinador quando ainda era piloto */
 const RIDE0={head:7,headC:'#1d1a2e',headC2:'#ffd02e',headG:2,headF:0,eye:2,top:4,topC:'#1d1a2e',topC2:'#ffd02e',topC3:'#ffffff',sleeve:1,leg:4,legC:'#1d1a2e',shoeC:'#ffffff',gloveC:'#1d1a2e',prot:0,protC:'#ffffff',protC2:'#ffd02e'};
 const rideOf=m=>m.ride||(m.ride={...RIDE0});let pilC=null,pilK='';
-function pilot(m){rideOf(m);const k=JSON.stringify([m.look,m.ride,m.paint,m.name]);if(k!=pilK){pilK=k;pilC=mkA({name:m.name,look:{...m.look,...m.ride,old:0,hairC:m.look.hairC=='#d9d9e3'?'#4a2a17':m.look.hairC},paint:m.paint,bike:2,at:{for:44,fol:44,tec:46,equ:60,est:44}});pilC.tricks=TR.map(t=>t.k)}return pilC}
+function pilot(m){rideOf(m);const k=JSON.stringify([m.look,m.ride,m.paint,m.name]);if(k!=pilK){pilK=k;pilC=mkA({name:m.name,look:{...m.look,...m.ride,old:0,hairC:m.look.hairC=='#d9d9e3'?'#4a2a17':m.look.hairC},paint:m.paint,bike:2,at:{for:44,fol:44,tec:46,equ:60,est:44,ela:46,rap:44}});pilC.tricks=TR.map(t=>t.k)}return pilC}
 const WHO=()=>STY?STY.a:ALT||(mode=='mk'&&mkM=='me'&&mkTab==4?pilot(ME):A());
 
 /* ---------- todos os pilotos contratados treinando no CT ---------- */
