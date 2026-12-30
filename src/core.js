@@ -36,7 +36,8 @@ const mkA=(o={})=>Object.assign({name:'',look:{skin:SKINS[2],hair:2,hairC:HAIRC[
 /* qualidade da manobra, de 0 (feia e torta) a 1 (perfeita): cada treino melhora uma parte */
 const qu=x=>1-Math.exp(-Math.max(0,(x||1)-1)/15),QL=[['ela','Elasticidade'],['tec','Técnica'],['equ','Perfeição'],['est','Beleza'],['rap','Rapidez']],qAll=a=>QL.reduce((s,k)=>s+qu(a.at[k[0]]),0)/5,QN=q=>q<.16?'feia e torta':q<.34?'sem jeito':q<.52?'razoável':q<.7?'limpa':q<.86?'bonita':'perfeita';
 const NEW=()=>({v:2,me:null,on:false,ath:[mkA()],cur:0,money:100,gd:5,xp:0,lvl:1,open:0,spons:[],team:null,fans:0,seen:0,med:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],champ:false,day:'',dUsed:0,dStars:0,streak:0,rate:.3,last:0,mute:false,mus:true,auto:false,cam:0,low:false,sp:1,cand:null});
-let S=NEW();const KEY='bmx-vida-atleta-3',A=()=>S.ath[S.cur];
+/* barra de mesa: ?bar no endereço ou o app do Mac */
+const BARM=/[?&]bar\b/.test(location.search)||/BMXBar/.test(navigator.userAgent),BH=196,BL=226,BR_=438;let S=NEW();const KEY='bmx-vida-atleta-3',A=()=>S.ath[S.cur];
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const SPEC=[['Lenda do salto','Sua equipe treina força 30% mais rápido.','for'],['Mestre da técnica','Sua equipe treina técnica 30% mais rápido.','tec'],['Caça-talentos','Procurar e contratar custa 30% menos.','']];
 const learn=(a,k=a.tr)=>a.pot*(S.me&&SPEC[S.me.style][2]==k?1.3:1),off=()=>S.me&&S.me.style==2?.7:1,slots=()=>Math.min(6,2+(S.lvl/3|0));
