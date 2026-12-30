@@ -34,7 +34,7 @@ const nm=L=>pick(L.g?FF:FM)+' '+pick(SN);
 const rb=(r=Math.random)=>({frame:pick(PAL,r),rim:pick(PAL,r),tire:r()<.6?'#17123a':pick(PAL,r),bar:pick(PAL,r),grip:pick(PAL,r),seat:pick(PAL,r)});
 const mkA=(o={})=>Object.assign({name:'',look:{skin:SKINS[2],hair:2,hairC:HAIRC[0],head:0,headC:'#ffd02e',headC2:'#1d1a2e',headG:0,headF:0,eye:0,beard:0,body:1,top:4,topC:'#ff4b36',topC2:'#ff9d1c',topC3:'#c6f135',sleeve:1,leg:4,prot:0,protC:'#ffffff',protC2:'#e0438f',legC:'#1d1a2e',shoeC:'#ffffff',gloveC:'#1d1a2e'},paint:{frame:'#12a5ad',rim:'#ffd02e',tire:'#17123a',bar:'#1d1a2e',grip:'#ff4b36',seat:'#1d1a2e'},style:0,bike:0,own:[0],parts:{quadro:0,rodas:0,guidao:0,corrente:0},at:{for:2,fol:2,tec:2,equ:2,est:2},tr:'for',tp:0,tricks:['nh','nf','bs','sm'],pot:1,paints:{},tl:1,tx:0,ex:{},pp:{}},o);
 const NEW=()=>({v:2,me:null,on:false,ath:[mkA()],cur:0,money:100,gd:5,xp:0,lvl:1,open:0,spons:[],team:null,fans:0,seen:0,med:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],champ:false,day:'',dUsed:0,dStars:0,streak:0,rate:.3,last:0,mute:false,mus:true,auto:false,cam:0,low:false,sp:1,cand:null});
-let S=NEW();const KEY='bmx-vida-atleta-2',A=()=>S.ath[S.cur];
+let S=NEW();const KEY='bmx-vida-atleta-3',A=()=>S.ath[S.cur];
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const SPEC=[['Lenda do salto','Sua equipe treina força 30% mais rápido.','for'],['Mestre da técnica','Sua equipe treina técnica 30% mais rápido.','tec'],['Caça-talentos','Procurar e contratar custa 30% menos.','']];
 const learn=(a,k=a.tr)=>a.pot*(S.me&&SPEC[S.me.style][2]==k?1.3:1),off=()=>S.me&&S.me.style==2?.7:1,slots=()=>Math.min(6,2+(S.lvl/3|0));

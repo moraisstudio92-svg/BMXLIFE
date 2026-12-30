@@ -56,13 +56,15 @@ const RV_={};function rivals(st){if(RV_[st])return RV_[st];const r=rng(5100+st*7
 const mkRiv=(st,lv)=>rivals(st).map((v,q)=>({n:v.n,eq:v.eq,a:Object.assign(ref(lv*[1.13,.98,.86,.74,.6][q]),{name:v.n,look:v.look,paint:v.paint,bike:v.bike}),s:1,p:0,hp:null}));
 function rivEnd(v,g){v.hp=total(g);v.falls=g.falls;v.p+=v.hp;v.s=Math.min(1,g.sta+.25+v.a.at.fol*.008)}
 const rivSim=(r,v)=>{if(v.hp==null)rivEnd(v,sim(v.a,r.w,v.s))};
-/* sala das baterias: assistir cada um ou pular direto para a sua vez */
-function lineup(r){R=r;ALT=null;const all=r.riv.every(v=>v.hp!=null),b=[...r.riv].sort((x,y)=>(y.hp??-1)-(x.hp??-1)),L=all?b:r.riv,top=Math.max(...r.riv.map(v=>v.hp??0));
- modal('Baterias',`<p>${esc(r.tag)}. Cinco oponentes descem antes de você.</p><div style="margin:12px 0 4px">${L.map((v,i)=>`<div class="row rv"><canvas data-rv="${r.riv.indexOf(v)}"></canvas><div><strong>${esc(v.n)}</strong><small>${esc(v.eq)}${r.k=='c'&&r.heat?` · total ${fmt(v.p)}`:''}${v.hp!=null?`<br>${v.falls?v.falls+(v.falls>1?' quedas':' queda'):'Sem quedas'}`:''}</small></div>${v.hp!=null?`<b class="ti">${fmt(v.hp)}</b>`:`<button class="btn" data-w="${r.riv.indexOf(v)}">Assistir</button>`}</div>`).join('')}</div>${all?`<p>Para vencer esta descida: mais de <b>${fmt(top)}</b> pontos.</p>`:''}`,
-  [[all?'Minha vez':'Pular baterias',()=>{if(all){R.watch=null;race(r)}else{for(const v of r.riv)rivSim(r,v);lineup(r)}}]]);
- $('box').scrollTop=0;$('box').querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{$('veil').hidden=true;r.watch=r.riv[e.dataset.w];race(r)});
- const cs=[...$('box').querySelectorAll('canvas')];(function n(){const e=cs.shift();if(!e||!e.isConnected)return;face(r.riv[e.dataset.rv].a,e);setTimeout(n,40)})()}
-function watched(){const r=R,v=r.watch;rivEnd(v,G);r.watch=null;ALT=null;mode='over';lineup(r)}
+/* depois das cinco baterias: a tabela e a sua vez */
+function lineup(r){R=r;ALT=null;const b=[...r.riv].sort((x,y)=>y.hp-x.hp);
+ modal('Sua vez',`<p>${esc(r.tag)}. Os cinco oponentes já desceram.</p><div style="margin:12px 0 4px">${b.map(v=>`<div class="row rv"><canvas data-rv="${r.riv.indexOf(v)}"></canvas><div><strong>${esc(v.n)}</strong><small>${esc(v.eq)}${r.k=='c'&&r.heat?` · total ${fmt(v.p)}`:''}<br>${v.falls?v.falls+(v.falls>1?' quedas':' queda'):'Sem quedas'}</small></div><b class="ti">${fmt(v.hp)}</b></div>`).join('')}</div><p>Para vencer esta descida: mais de <b>${fmt(b[0].hp)}</b> pontos.</p>`,[['Largar',()=>{R.watch=null;race(r)}]],8);
+ $('box').scrollTop=0;const cs=[...$('box').querySelectorAll('canvas')];(function n(){const e=cs.shift();if(!e||!e.isConnected)return;face(r.riv[e.dataset.rv].a,e);setTimeout(n,40)})()}
+/* bateria seguinte entra sozinha */
+function heats(r){const i=r.riv.findIndex(v=>v.hp==null);if(i<0)return lineup(r);r.watch=r.riv[i];race(r)}
+function skipHeats(){const r=R;for(const v of r.riv)rivSim(r,v);r.watch=null;ALT=null;mode='over';$('hud').hidden=true;lineup(r)}
+function watched(){const r=R,v=r.watch;rivEnd(v,G);r.watch=null;ALT=null;mode='over';$('hud').hidden=true;if(r.riv.every(q=>q.hp!=null))return lineup(r);const d=[...r.riv].filter(q=>q.hp!=null).sort((a,b)=>b.hp-a.hp),k=d.length,nx=r.riv.find(q=>q.hp==null);
+ modal(`Bateria ${k} de 5`,`<div style="margin:12px 0">${d.map((q,i)=>`<div class="rk ${q==v?'me':''}"><span>${i+1}º</span><span>${esc(q.n)}</span><span>${fmt(q.hp)}</span></div>`).join('')}</div><p>Agora desce <b>${esc(nx.n)}</b>, da ${esc(nx.eq)}.</p>`,[['Próxima bateria',()=>heats(r)],['Pular baterias',skipHeats,1]],4)}
 
 /* ---------- história do treinador ---------- */
 let conf=null;function confetti(x,y,z){const n=220,I=new THREE.InstancedMesh(new THREE.PlaneGeometry(.05,.08),new THREE.MeshBasicMaterial({side:2}),n),c=new THREE.Color,P=[];for(let i=0;i<n;i++){P.push([x+(Math.random()-.5)*7,y+Math.random()*5,z+(Math.random()-.5)*5,Math.random()*9]);I.setColorAt(i,c.set(pick(PAL)))}I.frustumCulled=false;const o=new THREE.Object3D;return{I,f(dt){P.forEach((p,i)=>{p[1]-=dt*(.9+p[3]*.06);if(p[1]<y-1.4)p[1]+=5.4;o.position.set(p[0]+Math.sin(T*1.6+p[3])*.25,p[1],p[2]);o.rotation.set(T*3+p[3],T*2+p[3]*2,p[3]);o.updateMatrix();I.setMatrixAt(i,o.matrix)});I.instanceMatrix.needsUpdate=true}}}
