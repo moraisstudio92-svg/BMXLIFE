@@ -1,7 +1,8 @@
 #!/bin/bash
 # Instala a barra do BMX Vida de Atleta no Mac. Baixa o Electron oficial, confere, monta o app e abre.
 instalar(){
-set -e
+set -eE
+trap 'echo; echo "Parou na linha $LINENO: $BASH_COMMAND"; echo "Mande um print desta tela."' ERR
 V=45.8.3
 NOME="BMX Vida de Atleta"
 SITE="${BMX_SITE:-https://moraisstudio92-svg.github.io/BMXLIFE/mac}"
@@ -26,11 +27,13 @@ plutil -replace CFBundleIdentifier -string br.com.moraisstudio.bmxvidadeatleta "
 plutil -replace CFBundleIconFile -string bmx.icns "$I"
 plutil -remove CFBundleIconName "$I" 2>/dev/null || true
 plutil -remove ElectronAsarIntegrity "$I" 2>/dev/null || true
-codesign --force --deep --sign - "$APP" 2>/dev/null
+xattr -cr "$APP"
+codesign --force --deep --sign - "$APP"
 echo "3 de 3: instalando..."
 D=/Applications; [ -w "$D" ] || { D="$HOME/Applications"; mkdir -p "$D"; }
 osascript -e "tell application id \"br.com.moraisstudio.bmxvidadeatleta\" to quit" >/dev/null 2>&1 || true
 rm -rf "$D/$NOME.app"; ditto "$APP" "$D/$NOME.app"
+sleep 1
 open "$D/$NOME.app"
 echo "Pronto. O jogo está na barra de baixo da tela e na pasta $D."
 }
