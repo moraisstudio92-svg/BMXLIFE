@@ -72,13 +72,18 @@ function course(st,seed,flat){const s=STAGES[st],r=rng(seed),Q=[],o={st,lands:[]
   if(table){const n=Math.round((xk-lx)/DX)-1;for(let i=1;i<=n;i++)Q.push(lerp(h,hk,i/(n+1))-.12*Math.sin(Math.min(1,i/3)*1.57)*(i<n-1?1:.4))}
   else{const w=Math.max(1.2,xk-lx-1.3);add(.4,t=>h*(1-t));add(w,()=>0);add(.4,t=>hk*t);o.pits.push([a+.1,X()+.1]);while(X()<xk-.01)Q.push(hk)}
   const hq=hk*.42;add((hk-hq)/m,t=>lerp(hk,hq,t));add(2*hq/m,t=>hq*(1-t)*(1-t));o.lands.push([a,xk,X(),{...info,tx,ty,th,T,lx}]);o.cps.push(X()+.4);return xk};
- const jump=(h,D,th,table,info={},mx=1.22)=>{const up=2*h/(th+sl);add(up,t=>h*t*t);const lx=X()-DX;landing(lx,h,th,D,h*(mx>1.5?.45:.6),mx>1.5?1.3:.75,table,{h,up,...info},mx);return lx};
+ const jump=(h,D,th,table,info={},mx=1.22,hk_=0)=>{const up=2*h/(th+sl);add(up,t=>h*t*t);const lx=X()-DX;landing(lx,h,th,D,h*(hk_||(mx>1.5?.45:.6)),mx>1.5?1.3:.75,table,{h,up,...info},mx);return lx};
  if(flat=='yard'){o.yard=1;add(8.4,()=>0);jump(.62,4,.62,true);add(5.4,()=>0);o.fin=X();add(12,()=>0);o.crowd=[]}
  else if(flat&&flat!='bt'&&flat!='bw'){add(120,()=>0);o.fin=999;o.crowd=[5,12]}else{
- const p=PLT[st];add(9,()=>p);o.plat=X();{const lx=X()-DX,q=p-.75;add(.2,()=>q);landing(lx,p,0,4.0+st*.2,p-1.75,1.6,true,{h:p,up:0,drop:1},1.35);const L=o.lands[0],n0=Math.round((lx+DX)/DX);for(let i=n0;i*DX<L[1]&&i<Q.length;i++)Q[i]=Math.min(q,Math.max(Q[i],lerp(q,L[3].h-1.75+.9,cl((i*DX-lx)/(L[1]-lx),0,1))))}
+ const p=PLT[st]*lerp(.92,1.12,r());add(9,()=>p);o.plat=X();{const lx=X()-DX,q=p-.75;add(.2,()=>q);landing(lx,p,0,4.0+st*.2,p-1.75,1.6,true,{h:p,up:0,drop:1},1.35);const L=o.lands[0],n0=Math.round((lx+DX)/DX);for(let i=n0;i*DX<L[1]&&i<Q.length;i++)Q[i]=Math.min(q,Math.max(Q[i],lerp(q,L[3].h-1.75+.9,cl((i*DX-lx)/(L[1]-lx),0,1))))}
  o.crowd.push(X()-1);add(3.6,()=>0);
- if(flat)o.ev=flat;else for(let i=0;i<s.ob;i++){const u=cl(i/(s.ob-1)*.8+r()*.2,0,1),h=lerp(s.h[0],s.h[1],u),D=lerp(...JD[st],u);if(i%2==0)o.signs.push(X()-1.5);const lx=jump(h,D,lerp(.78,.9,r()),r()<.45);o.crowd.push(lx+D*.7);add(2.6+h+r()*1.5,()=>0)}
- /* rampa final */const[h,D,th]=o.ev?EVR:FIN[st];o.fh=h;add(o.ev?15:6,()=>0);o.signs.push(X()-3);o.fs=X();const lx=jump(h,D,th,false,{final:1},o.ev?1.75:1.22),L=o.lands[o.lands.length-1];o.fa=lx+DX;o.fb=L[1]-1.2;o.fe=X();o.crowd.push(lx-6,lx,lx+6,L[1]+3,L[1]+9);add(9,()=>0);o.fin=X()+2;o.crowd.push(o.fin-1.5,o.fin+4);add(60,()=>0)}
+ if(flat)o.ev=flat;else{/* cada corrida sorteia o ritmo, o tamanho e o tipo de cada rampa: mesa, vão, sobe, desce e costelas */
+  const N=Math.max(4,s.ob-1+(r()*3|0)),pt=r()*6|0,wob=r(),ty=()=>{const q=r();return q<.36?0:q<.66?1:q<.83?2:3};let run=ty(),prev=-1;o.sig=st+'p'+pt+':';
+  for(let i=0;i<N&&X()<232;i++){const a=i/(N-1),u=cl([a*.85+r()*.2,(1-a)*.85+r()*.2,i%2?.7+r()*.3:r()*.3,Math.sin(a*Math.PI)*.9+r()*.12,(i>>1)%2?.75+r()*.2:r()*.35,r()][pt],0,1),h=lerp(s.h[0],s.h[1],u)*lerp(.9,1.1,r()),D=lerp(...JD[st],u)*lerp(.92,1.13,r());
+   if(pt!=4||i%2==0)run=ty();if(run==prev&&r()<.5)run=(run+1)%4;prev=run;o.sig+=run;if(i%2==0)o.signs.push(X()-1.5);
+   const lx=jump(h,D,lerp(.7,.96,r()),run==0||run==2,{ty:run},1.22,[.6,.6,.9,.34][run]);o.crowd.push(lx+D*.7);add(2.6+h+r()*1.5,()=>0);
+   if(i<N-1&&r()<.3){const n=2+(r()*3|0),L=lerp(2.8,3.8,r()),b=lerp(.22,.42,r());for(let k=0;k<n;k++)add(L,t=>b*Math.sin(t*Math.PI)**2);add(3+h*.6,()=>0)}else if(r()<.2)add(3+r()*5,()=>0)}}
+ /* rampa final */const F_=o.ev?EVR:FIN[st],h=F_[0]*lerp(.92,1.1,r()),D=F_[1]*lerp(.93,1.1,r()),th=F_[2]*lerp(.94,1.07,r());o.fh=h;add(o.ev?15:6,()=>0);o.signs.push(X()-3);o.fs=X();const lx=jump(h,D,th,false,{final:1},o.ev?1.75:1.22),L=o.lands[o.lands.length-1];o.fa=lx+DX;o.fb=L[1]-1.2;o.fe=X();o.crowd.push(lx-6,lx,lx+6,L[1]+3,L[1]+9);add(9,()=>0);o.fin=X()+2;o.crowd.push(o.fin-1.5,o.fin+4);add(60,()=>0)}
  const H=o.H=Q.map((v,i)=>v+base(st,i*DX));o.l=x=>{const f=cl(x/DX,0,Q.length-2),i=f|0;return lerp(Q[i],Q[i+1],f-i)};
  o.h=x=>{const f=cl(x/DX,0,H.length-2),i=f|0;return lerp(H[i],H[i+1],f-i)};
  /* chão para as rodas: passando do lábio, a roda da frente segue reta no ar */
@@ -105,7 +110,7 @@ function takeoff(g,L){const e=g.e=eff(g.a),q=L[3],a=Math.atan(q.th),p0=popV(g,L)
  const fl=own.filter(t=>t.fl&&!p.drop&&dur(g,t)<=f.t*1.08);let risk=0;
  if(fl.length&&R()<.35+e.t*.015){const q=ch(fl);p.L.push(q);p.a1+=q.fl*TAU;risk+=q.r}
  let t=.12,ps=own.filter(q=>!q.fl);while(ps.length){const fit=ps.filter(q=>dur(g,q)+t<=f.t-.12);if(!fit.length||(p.L.length&&R()>cb))break;const q=ch(fit);g.lastK=q.k;{const D=dur(g,q);p.pose.push({k:q.k,t:D,a:t,b:t+D});p.L.push(q);t+=D+.06}risk+=q.r;ps=ps.filter(z=>z!=q)}
- layP(p,0);risk*=11/(9+e.e*.95+e.t*.35)*(1+(1-g.sta)*.6)*(g.boost>0?.6:1);if(!g.w.yard&&!g.safe&&(g.doom||R()<cl(risk,0,.55))){p.fail=1;if(R()<.6)p.a1+=(R()<.5?-1:1)*1.05;else if(p.pose.length)p.pose[p.pose.length-1].b=f.t+1}}
+ layP(p,0);risk*=(g.w.sl||1)*11/(9+e.e*.95+e.t*.35)*(1+(1-g.sta)*.6)*(g.boost>0?.6:1);if(!g.w.yard&&!g.safe&&(g.doom||R()<cl(risk,0,.55))){p.fail=1;if(R()<.6)p.a1+=(R()<.5?-1:1)*1.05;else if(p.pose.length)p.pose[p.pose.length-1].b=f.t+1}}
 /* manobra escolhida pelo jogador: antes da rampa entra na fila, no ar sai na hora se der tempo */
 function layP(p,at){const c=p.pose.filter(q=>q.a<at),f=p.pose.filter(q=>q.a>=at);if(!f.length)return true;const e=c[c.length-1],s0=Math.max(at+.03,.1,e?e.b+.03:0),D=f.reduce((a,q)=>a+q.t,0),av=p.tl-.1-s0-.03*(f.length-1);if(av<D*.8)return false;const k=Math.min(1.45,av/D);let s=s0+(e?0:(av-k*D)*.45);for(const q of f){q.a=s;q.b=s+k*q.t;s=q.b+.03}return true}
 function doTrick(g,k){const p=g.plan,q=TR.find(t=>t.k==k);if(!g.air||!p||p.tl<.5||!q||!g.a.tricks.includes(k))return false;
